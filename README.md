@@ -5,7 +5,7 @@
 عداد بيحسب **قديش لابتوبك بيسحب كهرباء** من الحيط، بالواط وبالكيلوواط ساعة، وبيحوّلها لتكلفة حسب سعر الكهربا عندك.
 بيشتغل على جهازك بس: بدون إنترنت، بدون حساب، وبدون اشتراك.
 
-صمّمه **إبراهيم** 💜💛 — تابعني على انستقرام **[@ibraheem__designer](https://www.instagram.com/ibraheem__designer/)** عشان يوصلك كل أداة جديدة.
+صمّمه **إبراهيم** 💜💛 — تابعني على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)** عشان يوصلك كل أداة جديدة.
 
 [![Instagram](https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129)](https://www.instagram.com/ibraheem__designer/)
 
@@ -115,7 +115,7 @@ python tests/test_all.py
 
 ## 💜 تابعني
 
-إذا عجبك البرنامج، تابعني على انستقرام **[@ibraheem__designer](https://www.instagram.com/ibraheem__designer/)**: أدوات وتصاميم جديدة، وهناك بتقدر تبعتلي اقتراحاتك ومشاكلك.
+إذا عجبك البرنامج، تابعني على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)**: أدوات وتصاميم جديدة، وهناك بتقدر تبعتلي اقتراحاتك ومشاكلك.
 
 ## 📄 الرخصة
 

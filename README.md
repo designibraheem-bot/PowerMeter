@@ -9,7 +9,7 @@
 <sub>مجاني · ويندوز 10 و11 · ملف صغير (70 KB) · <a href="#start">طريقة التثبيت ⬇</a></sub></p>
 
 <p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129" alt="Instagram"></a>
-<a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/designibraheem-bot/PowerMeter?style=for-the-badge&color=ebb129&labelColor=3f256c&label=%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9" alt="النسخة"></a></p>
+<a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/designibraheem-bot/PowerMeter?style=for-the-badge&color=ebb129&labelColor=3f256c&label=version" alt="version"></a></p>
 
 <br>
 

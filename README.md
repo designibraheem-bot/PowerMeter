@@ -6,7 +6,7 @@
 قياس حي كل ثانيتين بالواط والكيلوواط ساعة، وتكلفة بسعر الكهربا عندك. بيشتغل على جهازك بس، بدون إنترنت وبدون حساب.</p>
 
 <p align="center"><a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip"><img src="docs/btn.png" alt="نزّل البرنامج مجاناً" width="420"></a><br>
-<sub>مجاني · ويندوز 10 و11 · ملف صغير (70 KB) · <a href="#start">طريقة التثبيت ⬇</a></sub></p>
+<sub>مجاني · ويندوز 10 و11 · <b>ما بتحتاج تثبّت أي اشي قبله</b> · <a href="#start">طريقة التثبيت ⬇</a></sub></p>
 
 <p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129" alt="Instagram"></a>
 <a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/designibraheem-bot/PowerMeter?style=for-the-badge&color=ebb129&labelColor=3f256c&label=version" alt="version"></a></p>
@@ -53,20 +53,19 @@
 
 ## 🚀 ابدأ هنا — 3 خطوات
 
-<p align="center"><img src="docs/steps.png" alt="3 خطوات: ثبّت بايثون، نزّل وفك الضغط، شغّل INSTALL.bat" width="100%"></p>
+<p align="center"><img src="docs/steps.png" alt="3 خطوات: نزّل، فك الضغط، شغّل INSTALL.bat" width="100%"></p>
 
-### 1️⃣ ثبّت بايثون (مرة وحدة)
+### 1️⃣ نزّل البرنامج
 
-نزّله من **[python.org/downloads](https://www.python.org/downloads/)** (أي نسخة 3.10 أو أحدث).
-وقت التثبيت، **أول شاشة تحت**، علّم ✅ **Add python.exe to PATH** وبعدين **Install Now**.
+اضغط **[نزّل البرنامج](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** ← بينزل ملف `PowerMeter.zip` (حوالي 11 ميجا).
 
-> عندك بايثون أصلاً؟ اتخطى هاي الخطوة.
+> 💡 **ما بتحتاج تثبّت بايثون ولا أي برنامج تاني.** نسخة بايثون الرسمية الصغيرة من python.org موجودة جوّا الملف، وما بتلمس أي اشي بجهازك.
 
-### 2️⃣ نزّل البرنامج وفك الضغط
+### 2️⃣ فك الضغط
 
-- اضغط **[نزّل البرنامج](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** ← بينزل ملف `PowerMeter.zip`
-- كليك يمين عليه ← **Extract All** (فك الضغط)
+- كليك يمين على الملف ← **Extract All** (فك الضغط)
 - حط المجلد بمكان ثابت، مثلاً `Documents`، مش بالتنزيلات
+- ما تشغّله من جوّا الـ zip مباشرة
 
 ### 3️⃣ شغّل التثبيت
 
@@ -132,13 +131,13 @@
 | | |
 |---|---|
 | النظام | ويندوز 10 أو 11 (64-bit) |
-| بايثون | 3.10 أو أحدث، ومعلّم عليه **Add to PATH** |
+| بايثون | **مش لازم**: موجود جوّا البرنامج (Python 3.12 الرسمي) |
 | الجهاز | لابتوب أو كمبيوتر. أدق شي على إنتل مع كرت NVIDIA |
 | الإنترنت | مش لازم أبداً |
 
 - **انفحص على:** لابتوب إنتل مع كرت NVIDIA.
 - على أجهزة **AMD** أو بدون عدّاد طاقة للمعالج، المعالج بيتقدّر من نسبة الاستخدام، وبتطلع «تقدير تقريبي» بكرت الدقة.
-- ما بيحتاج Claude ولا أي برنامج تاني.
+- ما بيحتاج Claude ولا أي برنامج تاني، ولا حتى بايثون.
 
 </details>
 
@@ -159,7 +158,7 @@
 
 | المشكلة | الحل |
 |---|---|
-| `Python not found` | ثبّت بايثون وعلّم **Add to PATH**، أو أعد تشغيل الجهاز بعد التثبيت |
+| `Python was not found` | مجلد `runtime` ناقص: نزّل الملف من جديد، اعمل **Extract All**، وشغّل `INSTALL.bat` من المجلد اللي طلع |
 | مكتوب «على البطارية — العداد واقف» | طبيعي، الشاحن مش موصول. وصّله وبيرجع يعدّ لحاله |
 | الصفحة ما بتفتح | شغّل `run.bat` عشان تشوف رسالة الخطأ، أو افتح `data\meter.log` |
 | المنفذ مشغول | غيّر `port` بملف `config.json` |
@@ -210,10 +209,12 @@ app/web/        dashboard (plain HTML/CSS/JS)
 tools/          install & Windows-startup scripts
 tests/          test suite
 docs/           README images
+runtime/        bundled Python (release zip only, not in git)
 ```
 
 ```
 python tests/test_all.py
+python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Python
 ```
 
 </div>
@@ -226,6 +227,7 @@ python tests/test_all.py
 
 <br>
 
+- **1.1.0** بايثون صار جوّا البرنامج: ما بتحتاج تثبّت أي اشي قبله. رسالة أوضح إذا مجلد `runtime` ناقص.
 - **1.0.0** أول نسخة: قياس حي، شريط الكيلو، الأيام والشهور، البرامج، الجلسات، الميزانيات، دقة القياس، صحة البطارية، والتشغيل التلقائي مع ويندوز.
 
 </details>
@@ -242,7 +244,7 @@ python tests/test_all.py
 - Counts **only while plugged in**. Energy used on battery is counted later as charging energy, so nothing is double-counted.
 - Per-app attribution, sessions, budgets, a monthly bill forecast, battery health, CSV export and a printable report.
 - Auto-starts with Windows and restarts itself if it stops. The tray icon shows live watts.
-- **Requirements:** Windows 10/11 and Python 3.10+ (added to PATH). No third-party packages.
+- **Requirements:** Windows 10/11 only. The official embeddable Python 3.12 from python.org ships inside the zip (`runtime/`); no install needed.
 - **Install:** [download PowerMeter.zip](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip), extract it and run `INSTALL.bat`.
 - The UI is in Arabic. Tested on Intel + NVIDIA laptops; on AMD CPUs it falls back to a utilisation-based estimate.
 - Made by Ibraheem. Follow on Instagram: [@ibraheem__designer](https://www.instagram.com/ibraheem__designer/)

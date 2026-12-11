@@ -20,7 +20,8 @@ $script:lastStart = [datetime]::MinValue
 function Start-Meter {
   if (([datetime]::Now - $script:lastStart).TotalSeconds -lt 30) { return }     # ما نعيد بسرعة ورا بعض
   $script:lastStart = [datetime]::Now
-  $py = (Get-Command pythonw -ErrorAction SilentlyContinue).Source
+  $py = Join-Path $root 'runtime\python\pythonw.exe'                            # بايثون المدمج مع البرنامج أول
+  if (-not (Test-Path $py)) { $py = (Get-Command pythonw -ErrorAction SilentlyContinue).Source }
   if (-not $py) { $py = (Get-Command python -ErrorAction SilentlyContinue).Source }
   if ($py) { Start-Process -FilePath $py -ArgumentList ('"' + (Join-Path $PSScriptRoot 'meter.py') + '"') -WorkingDirectory $root -WindowStyle Hidden }
 }

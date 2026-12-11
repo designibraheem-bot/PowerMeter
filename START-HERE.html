@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عداد كهرباء الجهاز — دليل التثبيت والاستخدام</title>
+<style>
+  body{font-family:"Segoe UI",Tahoma,sans-serif;background:#0d0819;color:#f6f2ff;max-width:860px;margin:0 auto;padding:28px 20px 60px;line-height:2;font-size:15.5px}
+  h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:38px 0 8px;padding-top:10px;border-top:1px solid rgba(206,180,255,.12);color:#ebb129}
+  h3{font-size:16.5px;margin:20px 0 4px}
+  p,li{color:#d5dae4} .mut{color:#8d95a6;font-size:14px}
+  .card{background:#170f2b;border:1px solid rgba(206,180,255,.12);border-radius:14px;padding:6px 20px;margin:14px 0}
+  .step{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+  .n{flex:none;width:34px;height:34px;border-radius:50%;background:#ebb129;color:#2a1a00;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:4px}
+  code,kbd{background:#24183f;border-radius:6px;padding:1px 8px;font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:14px}
+  pre{background:#120b22;border:1px solid rgba(206,180,255,.12);border-radius:10px;padding:12px 16px;direction:ltr;text-align:left;overflow-x:auto;font-size:13.5px;line-height:1.7}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+  th,td{border-bottom:1px solid rgba(206,180,255,.12);padding:8px 10px;text-align:right;vertical-align:top} th{color:#8d95a6;font-weight:500}
+  .ok{color:#4cd38a}.warn{color:#ebb129}.bad{color:#ff5d5d}
+  a{color:#ebb129}
+</style>
+</head>
+<body>
+
+<h1>⚡ عداد كهرباء الجهاز</h1>
+<p>صمّمه <b>إبراهيم</b> — تابعني على انستقرام <a href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener" style="color:#ebb129;font-weight:700"><bdi dir="ltr">@ibraheem__designer</bdi></a> عشان يوصلك كل جديد.</p>
+<p class="mut">يقيس كم كهرباء يسحب جهازك (لابتوب أو كمبيوتر) لحظة بلحظة بالواط والملّي واط·ساعة، ويحسب تكلفتها بالسعر اللي تحدده، ويعرف أي برنامج يستهلك أكثر. كل شي يشتغل على جهازك فقط، بدون إنترنت وبدون اشتراكات.</p>
+<div class="card"><p><b>🔌 بيحسب بس والجهاز موصول بالشاحن.</b> لما تشيل الشاحن بيوقف العدّ لحاله، لأنه ما في سحب من كهرباء البيت. الطاقة اللي بتصرفها من البطارية بتنحسب لما ترجع تشحنها. وما بتحتاج Claude ولا أي حساب.</p></div>
+
+<h2>1) تثبيته (5 دقائق)</h2>
+
+<div class="step"><div class="n">1</div><div>
+<b>ثبّت بايثون (مرة وحدة)</b> — إذا مثبّته من قبل تخطّى هالخطوة.<br>
+حمّله من <a href="https://www.python.org/downloads/" target="_blank">python.org/downloads</a> واضغط الزر الأصفر.
+<b class="warn">مهم جداً:</b> أول شاشة بالمثبّت فيها مربّع صغير تحت اسمه <code>Add python.exe to PATH</code> — <b>علّم عليه</b> ثم Install Now.
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+<b>فك الضغط</b> عن الملف <code>PowerMeter.zip</code> في أي مكان ثابت (مثلاً <code>C:\PowerMeter</code> أو سطح المكتب). لا تشغّل البرنامج من داخل الـ zip مباشرة.
+<div class="mut">إذا ويندوز طلع تحذير «Windows protected your PC» لأن الملف نازل من الإنترنت: اضغط <b>More info ← Run anyway</b>، أو قبل فك الضغط: كليك يمين على الـ zip ← Properties ← علّم <b>Unblock</b> ← OK.</div>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+<b>شغّل <code>INSTALL.bat</code></b> (دبل كليك). بيسألك:
+<ul>
+  <li>سعر الكيلوواط ساعة على فاتورتك (مثال: <code>0.6</code>).</li>
+  <li>اسم العملة (مثال: <code>SAR</code> أو <code>USD</code>).</li>
+  <li>هل تبي يشتغل تلقائياً مع تشغيل الجهاز؟ اضغط <b>Enter</b> = نعم (أو <code>n</code> = لا).</li>
+</ul>
+بعدها يشغّل العداد ويفتح لك الصفحة. بتلاقي أيضاً أيقونة على سطح المكتب باسم <b>Power Meter</b>، ورقم صغير بجانب الساعة يعرض الواط الحالي (إذا ما شفته اضغط السهم الصغير ˄ في شريط المهام).
+</div></div>
+
+<p class="mut">ما في أي ملفات إضافية تُحمَّل ولا أي مكتبات تُثبَّت: البرنامج يعتمد فقط على بايثون وأدوات ويندوز الجاهزة.</p>
+
+<h2>2) كيف تستخدمه</h2>
+<ul>
+  <li><b>تفتح اللوحة:</b> دبل كليك على الأيقونة بجانب الساعة، أو أيقونة <b>Power Meter Dashboard</b> على سطح المكتب، أو افتح <code>http://127.0.0.1:8765</code>.</li>
+  <li><b>تشغّله بعد ما تسكّره:</b> أيقونة <b>Power Meter</b> على سطح المكتب.</li>
+  <li><b>توقفه:</b> كليك يمين على أيقونة الرقم ← «إيقاف العداد»، أو شغّل <code>STOP.bat</code>.</li>
+  <li><b>الرقم جنب الساعة:</b> أخضر/أصفر/أحمر = بيحسب وهذا السحب بالواط. رمادي = الجهاز على البطارية والعداد واقف.</li>
+</ul>
+
+<h3>التبويبات</h3>
+<table>
+<tr><th>التبويب</th><th>شو فيه</th></tr>
+<tr><td>⚡ الآن</td><td>شريط فوق يقلك إذا العداد بيحسب (على الشاحن) أو واقف (على البطارية)، شريط التقدّم لحد ما تصل 1 كيلوواط ساعة (ينبّهك لما تقرّب وتوصل)، السحب الحالي، استهلاك الساعة واليوم والشهر مع تكلفتها، ورسم حي.</td></tr>
+<tr><td>🧩 البرامج</td><td>ترتيب البرامج حسب استهلاكها (ساعة / يوم / شهر)، وكم وقت قضيت على كل برنامج.</td></tr>
+<tr><td>📅 الأيام</td><td>اليوم مقابل أمس، توقّع فاتورة آخر الشهر، رسم آخر 30 يوم، وخريطة حرارية تبيّن أي أيام وساعات تسحب أكثر، وجدول كل ساعة بالتفصيل.</td></tr>
+<tr><td>🎬 الجلسات</td><td>اكتب اسم مشروعك واضغط «ابدأ جلسة»، اشتغل، ثم أوقفها لتعرف كم كلّفك المشروع كهرباء.</td></tr>
+<tr><td>⚙️ الإعدادات والجهاز</td><td>تغيّر السعر والعملة وهدف الشريط والميزانيات من هون مباشرة، صحة البطارية، معايرة بقابس ذكي، تصدير لإكسل، وتقرير شهري للطباعة.</td></tr>
+<tr><td>❓ مساعدة</td><td>أجوبة الأسئلة الشائعة داخل البرنامج نفسه.</td></tr>
+</table>
+
+<h2>3) دقّة الأرقام حسب جهازك</h2>
+<p>البرنامج يقيس اللي يقدر ويقدّر الباقي. عند التثبيت بيطلع لك ملخّص بما يدعمه جهازك. وفي أعلى اللوحة شارة توضّح نوع القراءة:</p>
+<table>
+<tr><th>حالة الجهاز</th><th>النتيجة</th></tr>
+<tr><td>لابتوب إنتل (الأغلب)</td><td class="ok">قياس فعلي للمعالج والكرت والشحن. الشاشة وباقي القطع بيتعلّمها العداد من البطارية مع أثر السطوع، وفقد الشاحن محسوب حسب الحمل. كرت «دقة القياس» بالصفحة بيوريك قديش مقاس مباشرة.</td></tr>
+<tr><td>معالج AMD أو جهاز بدون عدّاد طاقة</td><td class="warn">طاقة المعالج تُقدَّر من نسبة استخدامه (الشارة تقول «تقدير تقريبي»). عدّل <code>cpu_idle_watts</code> و<code>cpu_max_watts</code> في config.json لتقرّب الرقم، وأفضل شي المعايرة بقابس ذكي.</td></tr>
+<tr><td>كمبيوتر مكتبي (بدون بطارية)</td><td class="warn">يُعتبر دايماً على الكهرباء. الباقي (لوحة أم، مراوح، تخزين…) أكبر من اللابتوب، فعايِره بقابس ذكي ويفضّل رفع <code>other_watts</code> مثلاً إلى 30–50.</td></tr>
+<tr><td>كرت NVIDIA</td><td class="ok">يُقاس سحبه. الكرت المدمج في المعالج داخل رقم المعالج.</td></tr>
+</table>
+
+<h3>المعايرة (اختيارية لكنها ترفع الدقة كثير)</h3>
+<p>وصّل شاحن الجهاز بقابس ذكي فيه عدّاد واط (أو جهاز قياس رخيص)، وشوف القراءة وهو يشتغل عادي. اذهب لتبويب «الجهاز»، اكتب الرقم في خانة المعايرة واضغط «عايِر». البرنامج يضبط نفسه ليطابق الحائط. تشتغل فقط وأنت موصول بالشاحن.</p>
+
+<h2>4) الإعدادات</h2>
+<p><b>الإعدادات الأساسية تتعدّل من الصفحة نفسها</b> (تبويب «الإعدادات والجهاز» ← احفظ)، وبتشتغل فوراً: السعر، العملة، هدف الشريط، الميزانية اليومية والشهرية، وتنبيه السحب العالي.</p>
+<p>الإعدادات المتقدمة بملف <code>config.json</code> (افتحه بالنوتباد، عدّل، احفظ، ثم أوقف العداد وشغّله):</p>
+<table>
+<tr><th>الخيار</th><th>معناه</th></tr>
+<tr><td><code>tiers</code></td><td>إذا فاتورتك بشرائح: <code>[{"upto_kwh": 160, "price": 0.5}, {"upto_kwh": null, "price": 0.7}]</code></td></tr>
+<tr><td><code>other_watts</code></td><td>تقدير سحب باقي الجهاز قبل ما يتعلّمه البرنامج.</td></tr>
+<tr><td><code>charger_efficiency</code></td><td>كفاءة الشاحن (0.9 = يضيع 10% حرارة).</td></tr>
+<tr><td><code>port</code></td><td>رقم المنفذ إذا 8765 مشغول.</td></tr>
+<tr><td><code>telegram</code></td><td>اختياري: ملخص يومي على تيليجرام، تحتاج بوت (<code>token</code>) و<code>chat_id</code>.</td></tr>
+</table>
+
+<h2>5) التشغيل مع ويندوز وإلغاؤه</h2>
+<ul>
+  <li>التثبيت بيفعّلها تلقائياً: بعد ما ينطفي الجهاز أو تنقطع الكهربا ويرجع يشتغل، العداد بيشتغل لحاله. إذا رفضتها: شغّل <code>tools\startup-on.bat</code>.</li>
+  <li>وإذا العداد وقف لأي سبب غير إنك وقّفته، أيقونة الساعة بترجّع تشغّله خلال ثواني.</li>
+  <li>للإلغاء: <code>tools\startup-off.bat</code>.</li>
+</ul>
+
+<h2>6) الإزالة</h2>
+<p>شغّل <code>tools\startup-off.bat</code> ثم <code>STOP.bat</code>، احذف أيقونتي سطح المكتب، ثم احذف مجلد البرنامج. ما ينترك شي آخر على الجهاز. (بياناتك في مجلد <code>data</code> داخل نفس المجلد؛ انسخه قبل الحذف إذا تبي تحتفظ بالسجل.)</p>
+
+<h2>7) مشاكل شائعة</h2>
+<table>
+<tr><th>المشكلة</th><th>الحل</th></tr>
+<tr><td><code>INSTALL.bat</code> يقول Python not found</td><td>ثبّت بايثون وعلّم <b>Add to PATH</b> (الخطوة 1)، أو أعد تشغيل الجهاز بعد التثبيت ثم شغّل INSTALL.bat.</td></tr>
+<tr><td>الصفحة ما تفتح</td><td>شغّل <code>run.bat</code> (يفتح نافذة تعرض رسالة الخطأ)، أو افتح <code>data\meter.log</code>. إذا قال المنفذ مشغول غيّر <code>port</code> في config.json.</td></tr>
+<tr><td>مكتوب «على البطارية — العداد واقف»</td><td>طبيعي: الشاحن مش موصول. وصّله وبيرجع يحسب لحاله.</td></tr>
+<tr><td>بيضل مكتوب «يبدأ القياس»</td><td>انتظر 10 ثواني بعد التشغيل. إذا استمر شغّل <code>tools\check.ps1</code> بزر يمين ← Run with PowerShell، وأرسل لي النتيجة.</td></tr>
+<tr><td>مضاد الفيروسات حظر شي</td><td>البرنامج يشغّل نفسه مخفياً ويستعمل PowerShell لقراءة العدّادات؛ بعض برامج الحماية تشك بهالنمط. الكود كله مفتوح ومقروء (مجلد <code>app</code>). أضِف المجلد للاستثناءات.</td></tr>
+<tr><td>الأرقام تبدو أعلى/أقل من الواقع</td><td>هذا قياس برمجي من داخل الجهاز؛ عايِره بقابس ذكي (قسم 3). الشاشة والرام والمراوح لا تُقاس مباشرة.</td></tr>
+</table>
+
+<h2>8) الخصوصية والأمان</h2>
+<ul>
+  <li>اللوحة تُخدَّم فقط على جهازك (<code>127.0.0.1</code>) ولا يقدر أي جهاز آخر في الشبكة يفتحها.</li>
+  <li>لا يرسل شي لأي جهة. الاستثناء الوحيد: ملخّص تيليجرام إذا أنت فعّلته بنفسك.</li>
+  <li>يسجّل <b>أسماء ملفات البرامج</b> فقط (مثل chrome) مع استهلاكها؛ لا يقرأ عناوين النوافذ ولا محتواها ولا ما تكتبه.</li>
+  <li>البيانات في مجلد <code>data</code> (قاعدة SQLite وملفات CSV)، وتفاصيل كل ثانيتين تُحفظ 3 أيام ثم تُختصر بدقيقة لدقيقة.</li>
+</ul>
+
+<p class="mut" style="margin-top:40px">مجلدات البرنامج: <code>app</code> الكود · <code>tools</code> أدوات مساعدة · <code>data</code> بياناتك (تُنشأ تلقائياً).</p>
+</body>
+</html>

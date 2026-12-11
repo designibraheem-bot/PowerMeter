@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عداد كهرباء الجهاز</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">⚡</div><div><h1>عداد كهرباء الجهاز</h1><div class="tag">قياس حي كل ثانيتين · بيحسب بس والجهاز على الشاحن</div></div></div>
+  <div class="head-side">
+    <a class="ig" href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>تابعني على انستقرام</span></a>
+    <div class="clock"><div id="clk">--:--:--.---</div><div id="date"></div></div>
+  </div>
+</header>
+
+<!-- حالة العداد: يحسب / واقف (بطارية) / متوقف -->
+<div id="status" class="status"><span class="dot"></span><span id="st-icon">⏳</span><div><b id="st-title">يبدأ القياس…</b><div id="st-text" class="sub"></div></div></div>
+
+<div id="alert" class="alert">
+  <div><b id="al-t"></b><div id="al-s" class="sub" style="color:inherit;margin-top:4px"></div></div>
+  <button id="al-ok" class="pri">تمام، شفت</button>
+</div>
+
+<nav class="tabs">
+  <button data-tab="live">⚡ الآن</button>
+  <button data-tab="apps">🧩 البرامج</button>
+  <button data-tab="days">📅 الأيام</button>
+  <button data-tab="sess">🎬 الجلسات</button>
+  <button data-tab="device">⚙️ الإعدادات والجهاز</button>
+  <button data-tab="help">❓ مساعدة</button>
+</nav>
+
+<!-- ═════════ الآن ═════════ -->
+<main class="pane" id="p-live">
+  <section class="hero-grid">
+    <div class="card gauge-card" id="hero">
+      <div class="lbl"><span id="w-lbl">السحب من الكهرباء الآن</span><span>المقياس <bdi dir="ltr">0–300 W</bdi></span></div>
+      <div class="gauge">
+        <svg id="gauge" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <div class="gauge-center"><div class="gval" id="w">–</div><div class="gunit">واط</div><div class="gcost" id="w-cost"></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip"><i style="--c:var(--cpu)"></i>المعالج<b id="l-cpu"></b></span>
+        <span class="chip"><i style="--c:var(--gpu)"></i>كرت الشاشة<b id="l-gpu"></b></span>
+        <span class="chip"><i style="--c:var(--oth)"></i>الشاشة والقطع<b id="l-oth"></b></span>
+        <span class="chip"><i style="--c:var(--chg)"></i>شحن البطارية<b id="l-chg"></b></span>
+      </div>
+    </div>
+    <section class="card kilo" id="kilo">
+    <div class="kilo-top">
+      <h2>🔋 شريط الكيلو — الهدف <bdi dir="ltr"><span id="k-target">1</span> kWh</bdi> <span class="mut" id="k-n"></span></h2>
+      <div id="k-pct">0%</div>
+    </div>
+    <div class="track"><div class="fill" id="k-fill"></div>
+      <div class="tick" style="left:25%"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div>
+    </div>
+    <div class="scale"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span id="k-end">1 kWh</span></div>
+    <div class="grid kgrid">
+      <div class="cell"><div class="k">استهلكت</div><div class="v" id="k-used"></div></div>
+      <div class="cell"><div class="k">ضايل</div><div class="v" id="k-left" style="color:var(--c)"></div></div>
+      <div class="cell"><div class="k">تكلفة اللي استهلكته</div><div class="v" id="k-cost"></div></div>
+      <div class="cell"><div class="k">بتوصل بعد (حسب السحب الحالي)</div><div class="v" id="k-eta"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="note" style="margin:0">الشريط بيمتلي مع كل استهلاك. لما يوصل الهدف بينبّهك ويبدأ من جديد لحاله.</div>
+      <button id="btn-reset">↺ ابدأ الشريط من الصفر</button>
+    </div>
+  </section>
+  </section>
+
+  <section class="kpis">
+    <div class="card kpi">
+      <div class="lbl"><span>هذي الساعة</span><bdi dir="ltr" id="hk"></bdi></div>
+      <div class="big"><span id="h-mwh">–</span><small>mWh</small></div>
+      <div class="sub" id="h-sub"></div>
+      <div class="thin"><div id="hourbar"></div></div>
+    </div>
+    <div class="card kpi">
+      <div class="lbl"><span>اليوم</span><span class="mut">كل ساعة</span></div>
+      <div class="big"><span id="d-kwh">–</span><small>kWh</small></div>
+      <div class="sub" id="d-sub"></div>
+      <div class="spark" id="sp-d"></div>
+    </div>
+    <div class="card kpi">
+      <div class="lbl"><span>هذا الشهر</span><span class="mut">كل يوم</span></div>
+      <div class="big"><span id="m-kwh">–</span><small>kWh</small></div>
+      <div class="sub" id="m-sub"></div>
+      <div class="spark" id="sp-m"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">📈 السحب بالواط</h2>
+      <div class="row seg" id="range-btns">
+        <button data-range="5m">5 د</button><button data-range="1h">ساعة</button><button data-range="6h">6 س</button>
+        <button data-range="24h">24 س</button><button data-range="7d">7 أيام</button><button data-range="30d">30 يوم</button>
+      </div>
+      <label class="sub check" style="margin:0"><input type="checkbox" id="parts" checked> معالج وكرت</label>
+    </div>
+    <div class="linechart" id="chart-live"></div>
+    <div class="note">مرّر الفأرة على الرسم لتشوف الواط والبرنامج اللي كنت شغّال عليه. الفراغات = الجهاز كان على البطارية أو مطفي.</div>
+  </section>
+
+  <section class="three">
+    <div class="card acc" id="acc">
+      <h2>🎯 دقة القياس</h2>
+      <div class="acc-top"><div class="ring" id="acc-ring"></div><div><div class="lvl" id="acc-lvl"></div><div class="sub" id="acc-note" style="margin-top:4px"></div></div></div>
+      <div class="kv" id="kv-acc"></div>
+    </div>
+    <div class="card"><h2>📡 التفاصيل الآن</h2><div class="kv" id="kv-live"></div></div>
+    <div class="card"><h2>⏱️ من وقت تشغيل العداد</h2><div class="kv" id="kv-sess"></div></div>
+  </section>
+</main>
+
+<!-- ═════════ البرامج ═════════ -->
+<main class="pane" id="p-apps">
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">🧩 مين استهلك الكهرباء؟</h2>
+      <div class="row" id="apps-btns"><button data-period="hour">هذي الساعة</button><button data-period="today">اليوم</button><button data-period="month">الشهر</button></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>#</th><th>البرنامج</th><th>الاستهلاك (mWh)</th><th>الحصة</th><th>التكلفة</th></tr></thead><tbody id="apps-rows"></tbody></table></div>
+    <div class="note">هذي أرقام <b>تقديرية</b>: استهلاك المعالج بيتوزّع على البرامج حسب قديش كل برنامج شغّله، واستهلاك كرت الشاشة بينحسب للبرنامج اللي فاتحه قدامك.
+      «الجهاز نفسه» = الشاشة والقطع وهو خامل وشحن البطارية.</div>
+  </section>
+  <section class="card">
+    <h2>👀 على أي برنامج كنت شغّال</h2>
+    <div class="tw"><table><thead><tr><th>البرنامج</th><th>الوقت</th><th>استهلاك الجهاز كله وقتها (mWh)</th><th>متوسط الواط</th><th>التكلفة</th></tr></thead><tbody id="fg-rows"></tbody></table></div>
+    <div class="note">هذا استهلاك <b>الجهاز كله</b> طول ما كان البرنامج قدامك، مش بس البرنامج.</div>
+  </section>
+</main>
+
+<!-- ═════════ الأيام ═════════ -->
+<main class="pane" id="p-days">
+  <section class="card">
+    <h2>⚖️ اليوم مقابل أمس</h2>
+    <div class="grid" id="cmp"></div>
+  </section>
+  <section class="card">
+    <h2>🧾 الشهر وتوقّع الفاتورة</h2>
+    <div class="grid" id="fc"></div>
+    <div id="budgets"></div>
+  </section>
+  <section class="card">
+    <h2>📊 آخر 30 يوم — kWh لكل يوم</h2>
+    <div class="chart" id="daily-chart"></div>
+  </section>
+  <section class="card">
+    <h2>🔥 متى بتسحب أكثر؟ (متوسط الواط لكل يوم وساعة)</h2>
+    <div class="heat" id="heat"></div>
+    <div class="note">كل ما كان اللون أقوى كان السحب أعلى. بتوضح أكثر كل ما تراكمت أيام.</div>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">🕐 سجل الساعات</h2>
+      <label class="sub" style="margin:0"><input type="checkbox" id="det" style="min-width:auto"> تفاصيل القطع</label>
+    </div>
+    <div class="tw"><table id="hours-table"><thead><tr><th>الساعة</th><th>kWh</th><th>التكلفة</th><th>متوسط W</th><th>أعلى W</th><th>وقت على الشاحن</th>
+      <th class="det">معالج mWh</th><th class="det">كرت mWh</th><th class="det">شاشة وباقي mWh</th><th class="det">شحن mWh</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+
+<!-- ═════════ الجلسات ═════════ -->
+<main class="pane" id="p-sess">
+  <section class="card">
+    <h2>🎬 جلسة مشروع</h2>
+    <div class="note" style="margin:0 0 12px">اكتب اسم الشي اللي بدك تشتغل عليه واضغط «ابدأ». لما تخلص اضغط «أوقف»، وبتعرف قديش كلّفك كهرباء.</div>
+    <div id="sess-form" class="row"><input id="sess-name" maxlength="60" style="flex:1;min-width:200px" placeholder="مثلاً: مونتاج فيديو 5"><button id="sess-go" class="pri">▶ ابدأ جلسة</button></div>
+    <div id="sess-act" hidden><div class="grid" id="sess-cells"></div><div class="row" style="margin-top:12px"><button id="sess-stop" class="pri">■ أوقف الجلسة واحفظها</button></div></div>
+  </section>
+  <section class="card">
+    <h2>🗂️ آخر الجلسات</h2>
+    <div class="tw"><table><thead><tr><th>الاسم</th><th>بدأت</th><th>وقت على الشاحن</th><th>kWh</th><th>التكلفة</th><th>متوسط W</th><th>أكثر البرامج</th></tr></thead><tbody id="sess-rows"></tbody></table></div>
+  </section>
+</main>
+
+<!-- ═════════ الإعدادات والجهاز ═════════ -->
+<main class="pane" id="p-device">
+  <section class="card">
+    <h2>⚙️ الإعدادات</h2>
+    <form id="set-form" class="form">
+      <label>سعر الكيلوواط ساعة <small>من فاتورة الكهرباء</small><input name="price_per_kwh" type="text" inputmode="decimal" dir="ltr" step="any" min="0" required></label>
+      <label>العملة <small>مثل ₪ أو SAR أو $</small><input name="currency" maxlength="8" required></label>
+      <label>هدف شريط الكيلو (kWh) <small>بينبّهك لما يوصله</small><input name="alert_kwh" type="text" inputmode="decimal" dir="ltr" step="any" min="0.01" required></label>
+      <label>ميزانية يومية <small>بالعملة · 0 = بدون</small><input name="daily_budget" type="text" inputmode="decimal" dir="ltr" step="any" min="0" required></label>
+      <label>ميزانية شهرية <small>بالعملة · 0 = بدون</small><input name="monthly_budget" type="text" inputmode="decimal" dir="ltr" step="any" min="0" required></label>
+      <label>تنبيه لو السحب عالي (واط) <small>لو استمر 5 دقائق · 0 = بدون</small><input name="high_watts" type="text" inputmode="decimal" dir="ltr" step="any" min="0" required></label>
+      <div class="row form-actions"><button class="pri" type="submit">💾 احفظ</button><span class="sub" id="set-extra"></span></div>
+    </form>
+  </section>
+  <section class="two">
+    <div class="card" id="battery"></div>
+    <div class="card">
+      <h2>🎯 معايرة بقابس ذكي (اختياري)</h2>
+      <div class="note" style="margin-top:0">إذا عندك قابس ذكي فيه عدّاد واط: وصّل شاحن الجهاز فيه، اكتب الرقم اللي بيعرضه، واضغط «عايِر». العداد بيضبط نفسه ليطابقه. لازم الجهاز يكون على الشاحن.</div>
+      <div class="row" style="margin-top:10px"><input id="cal-w" type="text" inputmode="decimal" dir="ltr" min="5" max="500" step="0.1" placeholder="قراءة القابس (واط)" style="flex:1;min-width:150px"><button id="cal-go" class="pri">عايِر</button><button id="cal-reset">رجّعها للصفر</button></div>
+      <div class="kv" id="kv-cal" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>📤 تقارير وتصدير</h2>
+    <div class="row"><a href="#" id="lnk-report" target="_blank"><button>📄 تقرير الشهر (للطباعة أو PDF)</button></a>
+      <a href="/export/hours.csv"><button>سجل الساعات (Excel)</button></a><a href="/export/apps.csv"><button>البرامج (Excel)</button></a><a href="/export/sessions.csv"><button>الجلسات (Excel)</button></a></div>
+  </section>
+</main>
+
+<!-- ═════════ مساعدة ═════════ -->
+<main class="pane" id="p-help">
+  <section class="card help">
+    <h2>❓ أسئلة شائعة</h2>
+    <details open><summary>شو بيحسب العداد بالضبط؟</summary>
+      <p>بيحسب قديش جهازك بيسحب كهرباء من الحيط وهو موصول بالشاحن، وبيحوّلها لتكلفة حسب سعر الكيلو اللي حطّيته. بيقيس كل ثانيتين.</p></details>
+    <details><summary>ليش بيوقف لما أشيل الشاحن؟</summary>
+      <p>لأن الجهاز وقتها بيشتغل من البطارية، وما في سحب من كهرباء البيت. الطاقة اللي بتصرفها من البطارية بتنحسب لما ترجع توصل الشاحن (بتظهر تحت «شحن»)، فما في شي بيضيع وما في شي بينحسب مرتين.</p></details>
+    <details><summary>شو يعني «كيلوواط ساعة» (kWh)؟</summary>
+      <p>هي الوحدة اللي بتنحسب فيها فاتورة الكهرباء. جهاز بيسحب 100 واط لمدة 10 ساعات = 1 كيلوواط ساعة. الـ mWh جزء من مليون منها، عشان تشوف الاستهلاك الصغير بدقة.</p></details>
+    <details><summary>هل الأرقام بتتصفّر لما أطفي الجهاز؟</summary>
+      <p>لا. كل شي بينحفظ كل 15 ثانية، ولما يشتغل العداد من جديد بيكمل من وين وقف. اللي بيبدأ من جديد بس مربع «من وقت تشغيل العداد».</p></details>
+    <details><summary>قديش الأرقام دقيقة؟</summary>
+      <p>العداد بيتبع الكهرباء من الحيط لكل قطعة:
+      <br>• <b>المعالج</b>: مقاس من عدّاد الطاقة اللي جوّا المعالج نفسه (مش تقدير)، ومعه فقد منظّم الجهد اللي بيغذّيه.
+      <br>• <b>كرت الشاشة</b>: مقاس من NVIDIA. ولما يكون نايم بيعرف إنه ما بيسحب، وما بيصحّيه عشان يقيسه.
+      <br>• <b>شحن البطارية</b>: مقاس من البطارية نفسها.
+      <br>• <b>الشاشة وباقي القطع</b>: العداد بيتعلّمها لحاله من قياس البطارية الحقيقي كل ما اشتغلت عليها شوي، وبيحسب أثر سطوع الشاشة.
+      <br>• <b>فقد الشاحن</b>: الشاحن بيضيّع جزء حرارة، وأكثر بالأحمال الخفيفة، والعداد بيحسبه حسب الحمل.
+      <br>كرت «🎯 دقة القياس» بتبويب «الآن» بيوريك قديش من الرقم مقاس مباشرة. للدقة القصوى (زي عدّاد البيت) استخدم «المعايرة بقابس ذكي» بتبويب الإعدادات.</p></details>
+    <details><summary>كيف بتنحسب أرقام البرامج؟</summary>
+      <p>تقدير: الزيادة في استهلاك المعالج فوق الخامل بتتوزّع على البرامج حسب قديش كل واحد شغّل المعالج، واستهلاك كرت الشاشة بينحسب للبرنامج اللي قدامك. الباقي بيظهر «الجهاز نفسه».</p></details>
+    <details><summary>كيف أشغّله، أوقفه، أو أخليه يشتغل مع الجهاز؟</summary>
+      <p>تشغيل: أيقونة <b>Power Meter</b> على سطح المكتب. بيظهر رقم الواط جنب الساعة تحت (إذا ما شفته اضغط السهم الصغير ˄).<br>
+      فتح الصفحة: دبل كليك على الرقم جنب الساعة.<br>
+      إيقاف: كليك يمين على الرقم ← «إيقاف العداد».<br>
+      <b>بيرجع لحاله:</b> إذا العداد وقف لأي سبب غير إنك وقّفته، الأيقونة بترجّع تشغّله خلال ثواني. وإذا الشاحن انشال ورجع، بيرجع يعدّ لحاله.<br>
+      مع تشغيل الجهاز: التثبيت بيفعّلها تلقائياً. للتفعيل يدوياً شغّل <bdi dir="ltr">tools\startup-on.bat</bdi>، وللإلغاء <bdi dir="ltr">startup-off.bat</bdi>.</p></details>
+    <details><summary>مين عمل البرنامج؟</summary>
+      <p>إبراهيم، مصمم. تابعني على انستقرام <a href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><bdi dir="ltr">@ibraheem__designer</bdi></a> عشان توصلك الأدوات الجديدة والتحديثات، وإذا عندك اقتراح أو مشكلة ابعتلي هناك.</p></details>
+    <details><summary>وين بياناتي؟ وهل بيبعت شي على الإنترنت؟</summary>
+      <p>كلها بمجلد <bdi dir="ltr">data</bdi> جوّا مجلد البرنامج، على جهازك بس. العداد ما بيبعت شي لأي مكان (إلا إذا فعّلت ملخّص تيليجرام بنفسك من config.json)، والصفحة ما بتنفتح إلا من نفس الجهاز. بيسجّل أسماء البرامج بس (مثل chrome)، ما بيقرأ شو فاتح فيها.</p></details>
+  </section>
+</main>
+
+<div class="credit">
+  <div><b>صمّمه إبراهيم ⚡ <bdi dir="ltr">@ibraheem__designer</bdi></b><div class="sub">أدوات وتصاميم مجانية زي هاي، تابعني على انستقرام عشان يوصلك كل جديد.</div></div>
+  <a class="ig" href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>تابع <bdi dir="ltr">@ibraheem__designer</bdi></span></a>
+</div>
+<div class="foot">العداد بيحسب بس والجهاز موصول بالشاحن. الأرقام قياس من داخل الجهاز (المعالج والكرت بدقة، والباقي تقدير)، مش من عدّاد البيت.</div>
+<div id="notice" class="notice"></div>
+
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

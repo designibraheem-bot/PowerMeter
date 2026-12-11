@@ -17,9 +17,9 @@
 
 ## ✨ شو بيعمل
 
-<table width="100%"><tr>
-<td width="56%" align="center" valign="top"><img src="docs/f-gauge.jpg" width="100%" alt="عدّاد الواط الحي مقسوم حسب القطع"></td>
-<td width="44%" valign="top">
+<table><tr>
+<td align="center" valign="top"><img src="docs/f-gauge.jpg" width="400" alt="عدّاد الواط الحي مقسوم حسب القطع"></td>
+<td valign="top">
 
 ### ⚡ قياس حي كل ثانيتين
 
@@ -30,8 +30,8 @@
 
 </td></tr></table>
 
-<table width="100%"><tr>
-<td width="44%" valign="top">
+<table><tr>
+<td valign="top">
 
 ### 🎯 بيقلّك قديش الرقم دقيق
 
@@ -40,7 +40,7 @@
 - **بيحسب بس والجهاز على الشاحن**: لما تشيله بيوقف لحاله، والطاقة اللي صرفتها من البطارية بتنحسب لما ترجع تشحن، فما في شي بينحسب مرتين
 
 </td>
-<td width="56%" align="center" valign="top"><img src="docs/f-acc.jpg" width="80%" alt="كرت دقة القياس"></td>
+<td align="center" valign="top"><img src="docs/f-acc.jpg" width="330" alt="كرت دقة القياس"></td>
 </tr></table>
 
 <p align="center"><img src="docs/f-kpis.jpg" width="100%" alt="هاي الساعة، اليوم، والشهر مع التكلفة"></p>

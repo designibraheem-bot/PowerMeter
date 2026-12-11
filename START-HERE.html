@@ -104,7 +104,7 @@
 <h2>7) مشاكل شائعة</h2>
 <table>
 <tr><th>المشكلة</th><th>الحل</th></tr>
-<tr><td><code>INSTALL.bat</code> يقول Python not found</td><td>مجلد <code>runtime</code> ناقص: نزّل <code>PowerMeter.zip</code> من جديد، وفك الضغط عن <b>كل</b> الملفات (Extract All)، وشغّل INSTALL.bat من المجلد اللي طلع، مش من جوّا الـ zip.</td></tr>
+<tr><td><code>INSTALL.bat</code> يقول Python could not be set up</td><td>مجلد <code>runtime</code> ناقص وما في إنترنت وقت التثبيت. نزّل <code>PowerMeter.zip</code> الجاهز من صفحة GitHub (الزر الأصفر)، وفك الضغط عن <b>كل</b> الملفات (Extract All)، وشغّل INSTALL.bat من المجلد اللي طلع.</td></tr>
 <tr><td>الصفحة ما تفتح</td><td>شغّل <code>run.bat</code> (يفتح نافذة تعرض رسالة الخطأ)، أو افتح <code>data\meter.log</code>. إذا قال المنفذ مشغول غيّر <code>port</code> في config.json.</td></tr>
 <tr><td>مكتوب «على البطارية — العداد واقف»</td><td>طبيعي: الشاحن مش موصول. وصّله وبيرجع يحسب لحاله.</td></tr>
 <tr><td>بيضل مكتوب «يبدأ القياس»</td><td>انتظر 10 ثواني بعد التشغيل. إذا استمر شغّل <code>tools\check.ps1</code> بزر يمين ← Run with PowerShell، وأرسل لي النتيجة.</td></tr>

@@ -9,15 +9,31 @@ echo    Power Meter  -  one-time setup
 echo  ==============================================
 echo.
 
+rem ---- 0. Must run from the extracted folder, not from inside the zip ----
+if not exist "%~dp0app\meter.py" (
+  echo  [X] Extract the zip first: right-click PowerMeter.zip, choose "Extract All",
+  echo      then open the new folder and run INSTALL.bat from there.
+  echo.
+  pause
+  exit /b 1
+)
+rem Windows marks downloaded files; unblock them so it does not warn on every start
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-ChildItem -LiteralPath '%~dp0' -Recurse -File | Unblock-File" >nul 2>&1
+
 rem ---- 1. Python: the bundled copy first, else the one installed on the PC ----
 set "PY=python"
 if exist "runtime\python\python.exe" set "PY=runtime\python\python.exe"
 %PY% -c "import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)" >nul 2>&1
 if errorlevel 1 (
-  echo  [X] Python was not found: the "runtime" folder is missing.
-  echo.
-  echo      Download PowerMeter.zip again, right-click it, choose "Extract All",
-  echo      and run INSTALL.bat from the extracted folder, not from inside the zip.
+  echo  Python is not in this folder yet.
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\get-python.ps1"
+  if exist "runtime\python\python.exe" set "PY=runtime\python\python.exe"
+)
+%PY% -c "import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)" >nul 2>&1
+if errorlevel 1 (
+  echo  [X] Python could not be set up. Check the internet connection and run INSTALL.bat again,
+  echo      or download the ready file that already has Python inside:
+  echo      https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip
   echo.
   echo      Or install Python 3.10+ from https://www.python.org/downloads/
   echo      and TICK "Add python.exe to PATH".

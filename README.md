@@ -61,6 +61,8 @@
 
 > 💡 **ما بتحتاج تثبّت بايثون ولا أي برنامج تاني.** نسخة بايثون الرسمية الصغيرة من python.org موجودة جوّا الملف، وما بتلمس أي اشي بجهازك.
 
+> ⚠️ **نزّل من الزر الأصفر، مش من الزر الأخضر `Code` فوق.** الزر الأخضر بينزّل الكود بدون بايثون. لو نزّلت منه بالغلط، التثبيت بينزّل بايثون لحاله من python.org، بس بدّه إنترنت.
+
 ### 2️⃣ فك الضغط
 
 - كليك يمين على الملف ← **Extract All** (فك الضغط)
@@ -75,7 +77,11 @@
 
 > ✅ **خلص!** بتنفتح الصفحة لحالها، وبيظهر رقم الواط جنب الساعة تحت. ما شفته؟ اضغط السهم الصغير **˄** جنب الساعة.
 
-> ⚠️ إذا ويندوز طلّع **«Windows protected your PC»** اضغط **More info** ← **Run anyway**. البرنامج نصوص مفتوحة بتقدر تقرأها كلها، وهاي الرسالة بتطلع لأي برنامج جديد مش موقّع.
+> ⚠️ ويندوز ممكن يسألك مرة وحدة قبل ما يشغّل الملف لأنه نازل من الإنترنت:
+> - **«Windows protected your PC»** ← اضغط **More info** ← **Run anyway**
+> - **«Do you want to run this file?»** ← اضغط **Run**
+>
+> البرنامج نصوص مفتوحة بتقدر تقرأها كلها. والتثبيت بيشيل علامة «نازل من الإنترنت» عن ملفاته، فما بيرجع يسألك كل ما يشتغل.
 
 <br>
 
@@ -158,7 +164,9 @@
 
 | المشكلة | الحل |
 |---|---|
-| `Python was not found` | مجلد `runtime` ناقص: نزّل الملف من جديد، اعمل **Extract All**، وشغّل `INSTALL.bat` من المجلد اللي طلع |
+| `Python could not be set up` | ما في إنترنت وقت التثبيت ومجلد `runtime` ناقص. نزّل **[الملف الجاهز](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** (بايثون جوّاه)، اعمل **Extract All**، وشغّل `INSTALL.bat` |
+| `Extract the zip first` | فتحت `INSTALL.bat` من جوّا الـ zip. كليك يمين على الملف ← **Extract All**، وشغّله من المجلد اللي طلع |
+| نزّلت من الزر الأخضر `Code` | عادي، بيشتغل: التثبيت بينزّل بايثون لحاله. أو نزّل الملف الجاهز من الزر الأصفر |
 | مكتوب «على البطارية — العداد واقف» | طبيعي، الشاحن مش موصول. وصّله وبيرجع يعدّ لحاله |
 | الصفحة ما بتفتح | شغّل `run.bat` عشان تشوف رسالة الخطأ، أو افتح `data\meter.log` |
 | المنفذ مشغول | غيّر `port` بملف `config.json` |
@@ -206,7 +214,7 @@
 ```
 app/            meter (Python, no third-party packages) + sampler.ps1 (readings) + tray.ps1 (icon & supervisor)
 app/web/        dashboard (plain HTML/CSS/JS)
-tools/          install & Windows-startup scripts
+tools/          install & Windows-startup scripts, get-python.ps1 (fetches Python if runtime/ is missing)
 tests/          test suite
 docs/           README images
 runtime/        bundled Python (release zip only, not in git)
@@ -227,6 +235,7 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 
 <br>
 
+- **1.1.1** إذا نزّلت من الزر الأخضر، التثبيت بينزّل بايثون لحاله (ومتأكد من بصمته). رسالة واضحة إذا شغّلت التثبيت من جوّا الـ zip. ويندوز ما بيرجع يسأل «تشغّل الملف؟» كل مرة.
 - **1.1.0** بايثون صار جوّا البرنامج: ما بتحتاج تثبّت أي اشي قبله. رسالة أوضح إذا مجلد `runtime` ناقص.
 - **1.0.0** أول نسخة: قياس حي، شريط الكيلو، الأيام والشهور، البرامج، الجلسات، الميزانيات، دقة القياس، صحة البطارية، والتشغيل التلقائي مع ويندوز.
 

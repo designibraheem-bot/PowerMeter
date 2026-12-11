@@ -1,95 +1,172 @@
 <div dir="rtl">
 
-# ⚡ عداد كهرباء الجهاز — Power Meter
+<p align="center"><img src="docs/hero.png" alt="عداد كهرباء الجهاز: اعرف قديش لابتوبك بيسحب كهرباء لحظة بلحظة" width="100%"></p>
 
-عداد بيحسب **قديش لابتوبك بيسحب كهرباء** من الحيط، بالواط وبالكيلوواط ساعة، وبيحوّلها لتكلفة حسب سعر الكهربا عندك.
-بيشتغل على جهازك بس: بدون إنترنت، بدون حساب، وبدون اشتراك.
+<p align="center"><b>اعرف قديش لابتوبك بيسحب كهرباء من الحيط… وبكم بتكلّفك.</b><br>
+قياس حي كل ثانيتين بالواط والكيلوواط ساعة، وتكلفة بسعر الكهربا عندك. بيشتغل على جهازك بس، بدون إنترنت وبدون حساب.</p>
 
-صمّمه **إبراهيم** 💜💛 — تابعني على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)** عشان يوصلك كل أداة جديدة.
+<p align="center"><a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip"><img src="docs/btn.png" alt="نزّل البرنامج مجاناً" width="420"></a><br>
+<sub>مجاني · ويندوز 10 و11 · ملف صغير (70 KB) · <a href="#start">طريقة التثبيت ⬇</a></sub></p>
 
-[![Instagram](https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129)](https://www.instagram.com/ibraheem__designer/)
+<p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="https://img.shields.io/badge/Instagram-@ibraheem__designer-3f256c?style=for-the-badge&logo=instagram&logoColor=ebb129" alt="Instagram"></a>
+<a href="https://github.com/designibraheem-bot/PowerMeter/releases/latest"><img src="https://img.shields.io/github/v/release/designibraheem-bot/PowerMeter?style=for-the-badge&color=ebb129&labelColor=3f256c&label=%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9" alt="النسخة"></a></p>
 
-![الواجهة](docs/screenshot-live.jpg)
+<br>
+
+---
 
 ## ✨ شو بيعمل
 
-- **قياس حي كل ثانيتين**: عدّاد دائري للواط (0–300 W) مقسوم حسب القطع: المعالج، كرت الشاشة، الشاشة والقطع، وشحن البطارية.
-- **بيحسب بس والجهاز على الشاحن**: لما تشيل الشاحن بيوقف العدّ لحاله، لأنه ما في سحب من كهربا البيت. الطاقة اللي بتصرفها من البطارية بتنحسب لما ترجع تشحنها، فما في شي بيضيع وما في شي بينحسب مرتين.
-- **شريط الكيلو**: بيوريك قديش ضايل لتوصل 1 كيلوواط ساعة، وبينبّهك لما تقرّب ولما توصل.
-- **الساعة واليوم والشهر** مع التكلفة، **وتوقّع فاتورة الشهر**، ومقارنة اليوم بأمس.
-- **مين استهلك؟** ترتيب البرامج حسب استهلاكها (تقديري).
-- **جلسات مشاريع**: ابدأ جلسة (مثلاً «مونتاج فيديو») وبتعرف قديش كلّفتك.
-- **ميزانية يومية وشهرية** وتنبيه لو السحب عالي.
-- **كرت «دقة القياس»** بيوريك أي جزء من الرقم مقاس مباشرة وأي جزء تقدير.
-- **صحة البطارية**، تقرير شهري للطباعة، وتصدير لإكسل.
-- **بيشتغل لحاله** مع تشغيل ويندوز، **وبيرجع لحاله** إذا وقف لأي سبب.
-- أيقونة جنب الساعة بتعرض الواط الحالي.
+<table width="100%"><tr>
+<td width="56%" align="center" valign="top"><img src="docs/f-gauge.jpg" width="100%" alt="عدّاد الواط الحي مقسوم حسب القطع"></td>
+<td width="44%" valign="top">
 
-## 📋 المتطلبات
+### ⚡ قياس حي كل ثانيتين
 
-| | |
+- عدّاد دائري من **0 لـ300 واط**، مقسوم بالألوان: المعالج، كرت الشاشة، الشاشة والقطع، وشحن البطارية
+- تحته **التكلفة بالساعة** لو ضل السحب هيك
+- كرت الشاشة لما يكون **نايم** بيتحسب صفر، والعداد ما بيصحّيه
+- الرقم كمان **جنب الساعة** بشريط المهام
+
+</td></tr></table>
+
+<table width="100%"><tr>
+<td width="44%" valign="top">
+
+### 🎯 بيقلّك قديش الرقم دقيق
+
+- كل جزء مكتوب جنبه: **مقاس** من الجهاز، أو **بيتعلّمه** العداد، أو **نموذج**
+- الدائرة بتوريك نسبة استهلاك اليوم اللي انقاست مباشرة
+- **بيحسب بس والجهاز على الشاحن**: لما تشيله بيوقف لحاله، والطاقة اللي صرفتها من البطارية بتنحسب لما ترجع تشحن، فما في شي بينحسب مرتين
+
+</td>
+<td width="56%" align="center" valign="top"><img src="docs/f-acc.jpg" width="80%" alt="كرت دقة القياس"></td>
+</tr></table>
+
+<p align="center"><img src="docs/f-kpis.jpg" width="100%" alt="هاي الساعة، اليوم، والشهر مع التكلفة"></p>
+
+| كمان فيه | |
 |---|---|
-| النظام | ويندوز 10 أو 11 (64-bit) |
-| بايثون | **Python 3.10 أو أحدث** من [python.org](https://www.python.org/downloads/). وقت التثبيت علّم ✅ **Add python.exe to PATH** |
-| اختياري | كرت NVIDIA (بيتقاس سحبه بدقة) |
+| 🔋 **شريط الكيلو** | قديش ضايل لتوصل 1 كيلوواط ساعة، مع تنبيه لما تقرّب ولما توصل |
+| 📅 **الساعة واليوم والشهر** | مع التكلفة، **توقّع فاتورة الشهر**، ومقارنة اليوم بأمس |
+| 🧩 **مين استهلك؟** | ترتيب البرامج حسب استهلاكها |
+| 🎬 **جلسات** | ابدأ جلسة (مثلاً «مونتاج فيديو») واعرف قديش كلّفتك |
+| 💰 **ميزانية** | يومية وشهرية، وتنبيه لو السحب عالي |
+| 🔋 **صحة البطارية** | سعتها اليوم مقارنة بوهي جديدة |
+| 🖨️ **تقارير** | تقرير شهري للطباعة، وتصدير لإكسل |
+| 🔁 **بيشتغل لحاله** | مع تشغيل ويندوز، وبيرجع لحاله إذا وقف لأي سبب |
 
-ما بيحتاج Claude ولا أي برنامج تاني ولا إنترنت.
+<br>
 
-## 🚀 التثبيت (5 دقائق)
+---
 
-1. ثبّت بايثون (شوف المتطلبات فوق) وما تنسى **Add to PATH**.
-2. نزّل **`PowerMeter.zip`** من صفحة [Releases](../../releases/latest).
-3. كليك يمين على الملف ← **Extract All** (فك الضغط) وحطه بمكان ثابت، مثلاً `Documents`.
-4. ادخل المجلد ودبل كليك على **`INSTALL.bat`**.
-5. اكتب **سعر الكيلوواط ساعة** من فاتورتك، واكتب **العملة**.
-6. لما يسألك إذا بدك يشتغل مع ويندوز اضغط **Enter** (يعني نعم).
+<a id="start"></a>
 
-خلص! بتنفتح الصفحة لحالها، وبيظهر رقم الواط جنب الساعة تحت (إذا ما شفته اضغط السهم الصغير **˄**).
+## 🚀 ابدأ هنا — 3 خطوات
 
-> إذا ويندوز طلّع رسالة «Windows protected your PC» اضغط **More info** ← **Run anyway**. الملفات نصوص مفتوحة وبتقدر تقرأها كلها.
+<p align="center"><img src="docs/steps.png" alt="3 خطوات: ثبّت بايثون، نزّل وفك الضغط، شغّل INSTALL.bat" width="100%"></p>
 
-الشرح الكامل خطوة بخطوة بملف **`START-HERE.html`** جوّا المجلد.
+### 1️⃣ ثبّت بايثون (مرة وحدة)
+
+نزّله من **[python.org/downloads](https://www.python.org/downloads/)** (أي نسخة 3.10 أو أحدث).
+وقت التثبيت، **أول شاشة تحت**، علّم ✅ **Add python.exe to PATH** وبعدين **Install Now**.
+
+> عندك بايثون أصلاً؟ اتخطى هاي الخطوة.
+
+### 2️⃣ نزّل البرنامج وفك الضغط
+
+- اضغط **[نزّل البرنامج](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip)** ← بينزل ملف `PowerMeter.zip`
+- كليك يمين عليه ← **Extract All** (فك الضغط)
+- حط المجلد بمكان ثابت، مثلاً `Documents`، مش بالتنزيلات
+
+### 3️⃣ شغّل التثبيت
+
+- ادخل المجلد ودبل كليك على **`INSTALL.bat`**
+- اكتب **سعر الكيلوواط ساعة** من فاتورتك، وبعدها **العملة**
+- لما يسألك إذا بدك يشتغل مع ويندوز اضغط **Enter** (يعني نعم)
+
+> ✅ **خلص!** بتنفتح الصفحة لحالها، وبيظهر رقم الواط جنب الساعة تحت. ما شفته؟ اضغط السهم الصغير **˄** جنب الساعة.
+
+> ⚠️ إذا ويندوز طلّع **«Windows protected your PC»** اضغط **More info** ← **Run anyway**. البرنامج نصوص مفتوحة بتقدر تقرأها كلها، وهاي الرسالة بتطلع لأي برنامج جديد مش موقّع.
+
+<br>
+
+---
 
 ## 🖱️ الاستخدام
+
+<p align="center"><img src="docs/screenshot-live.jpg" width="100%" alt="الصفحة الرئيسية للعداد"></p>
 
 | بدك… | اعمل |
 |---|---|
 | تفتح الصفحة | دبل كليك على الرقم جنب الساعة، أو أيقونة **Power Meter Dashboard** على سطح المكتب |
 | تشغّله | أيقونة **Power Meter** على سطح المكتب |
-| توقفه | كليك يمين على الرقم جنب الساعة ← «إيقاف العداد»، أو `STOP.bat` |
-| تغيّر السعر أو العملة أو الميزانية | تبويب **⚙️ الإعدادات والجهاز** بالصفحة ← احفظ |
+| توقفه | كليك يمين على الرقم جنب الساعة ← **إيقاف العداد**، أو `STOP.bat` |
+| تغيّر السعر أو العملة أو الميزانية | تبويب **⚙️ الإعدادات والجهاز** بالصفحة ← **احفظ** |
 | يشتغل أو ما يشتغل مع ويندوز | `tools\startup-on.bat` أو `tools\startup-off.bat` |
 
-![المساعدة](docs/screenshot-help.jpg)
+<br>
 
-## 🎯 كيف بيحسب، وقديش دقيق؟
+---
 
-العداد بيتبع الكهربا من الحيط لكل قطعة:
+## 🎯 كيف بيحسب؟
 
-| الجزء | المصدر |
+العداد بيتبع الكهربا من الحيط لكل قطعة جوّا الجهاز:
+
+<p align="center"><img src="docs/flow.png" width="100%" alt="من الحيط للشاحن لقطع الجهاز: المعالج وكرت الشاشة وشحن البطارية مقاسين، والشاشة والقطع بيتعلّمها"></p>
+
+| الجزء | من وين بيجي الرقم |
 |---|---|
-| المعالج | ✅ **مقاس** من عدّاد الطاقة اللي جوّا المعالج (Windows Energy Meter / RAPL)، ومعه فقد منظّم الجهد |
-| كرت الشاشة | ✅ **مقاس** من NVIDIA. ولما يكون نايم بيتحسب صفر، والعداد ما بيصحّيه |
-| شحن البطارية | ✅ **مقاس** من البطارية |
-| الشاشة وباقي القطع | 🧠 **بيتعلّمها العداد** من قياس البطارية الحقيقي، مع أثر سطوع الشاشة |
-| فقد الشاحن | 📐 **نموذج**: الشاحن بيضيّع أكثر بالأحمال الخفيفة |
+| 🧠 المعالج | ✅ **مقاس** من عدّاد الطاقة اللي جوّا المعالج (Windows Energy Meter) |
+| 🎮 كرت الشاشة | ✅ **مقاس** من NVIDIA. نايم = صفر |
+| 🔋 شحن البطارية | ✅ **مقاس** من البطارية نفسها |
+| 💡 الشاشة وباقي القطع | 🧠 **بيتعلّمها** من قياس البطارية الحقيقي، مع أثر سطوع الشاشة |
+| 🔌 فقد الشاحن | 📐 **نموذج**: الشاحن بيضيّع أكثر لما الحمل خفيف |
 
 - الأرقام **قياس من داخل الجهاز**، مش من عدّاد البيت.
-- لأعلى دقة: اشتغل على البطارية 5 دقائق مرة وحدة عشان يتعلّم، أو استخدم **المعايرة بقابس ذكي** فيه عدّاد واط (من تبويب الإعدادات).
-- **انفحص على:** لابتوب إنتل مع كرت NVIDIA. على أجهزة AMD أو بدون عدّاد طاقة للمعالج، المعالج بيتقدّر من نسبة الاستخدام، وبتطلع «تقدير تقريبي» فوق.
+- **لأعلى دقة:** اشتغل على البطارية 5 دقائق مرة وحدة عشان يتعلّم، أو استخدم **المعايرة بقابس ذكي** فيه عدّاد واط (من تبويب الإعدادات).
 
-## 🔒 الخصوصية
+<br>
 
-- كل البيانات بمجلد `data` جوّا مجلد البرنامج، على جهازك بس.
+---
+
+<p align="center"><a href="https://www.instagram.com/ibraheem__designer/"><img src="docs/follow.png" width="100%" alt="تابعني على انستقرام @ibraheem__designer"></a></p>
+
+---
+
+## 📚 تفاصيل (اضغط تفتح)
+
+<details><summary><b>🔧 المتطلبات</b></summary>
+
+<br>
+
+| | |
+|---|---|
+| النظام | ويندوز 10 أو 11 (64-bit) |
+| بايثون | 3.10 أو أحدث، ومعلّم عليه **Add to PATH** |
+| الجهاز | لابتوب أو كمبيوتر. أدق شي على إنتل مع كرت NVIDIA |
+| الإنترنت | مش لازم أبداً |
+
+- **انفحص على:** لابتوب إنتل مع كرت NVIDIA.
+- على أجهزة **AMD** أو بدون عدّاد طاقة للمعالج، المعالج بيتقدّر من نسبة الاستخدام، وبتطلع «تقدير تقريبي» بكرت الدقة.
+- ما بيحتاج Claude ولا أي برنامج تاني.
+
+</details>
+
+<details><summary><b>🔒 الخصوصية</b></summary>
+
+<br>
+
+- كل البيانات بمجلد `data` جوّا مجلد البرنامج، **على جهازك بس**.
 - الصفحة ما بتنفتح إلا من نفس الجهاز (`127.0.0.1`).
 - بيسجّل **أسماء** البرامج بس (مثل `chrome`)، وما بيقرأ شو فاتح فيها.
 - ما بيبعت شي لأي مكان. الاستثناء الوحيد: ملخّص تيليجرام إذا إنت فعّلته بنفسك من `config.json`.
 
-## 🗑️ إلغاء التثبيت
+</details>
 
-شغّل `tools\startup-off.bat` وبعده `STOP.bat`، احذف أيقونتي سطح المكتب، واحذف المجلد. ما بيضل أي شي على الجهاز.
+<details><summary><b>🛠️ حل المشاكل</b></summary>
 
-## 🛠️ حل المشاكل
+<br>
 
 | المشكلة | الحل |
 |---|---|
@@ -97,43 +174,96 @@
 | مكتوب «على البطارية — العداد واقف» | طبيعي، الشاحن مش موصول. وصّله وبيرجع يعدّ لحاله |
 | الصفحة ما بتفتح | شغّل `run.bat` عشان تشوف رسالة الخطأ، أو افتح `data\meter.log` |
 | المنفذ مشغول | غيّر `port` بملف `config.json` |
+| مش لاقي الرقم جنب الساعة | اضغط السهم **˄** جنب الساعة، واسحب الأيقونة للشريط |
 
-## 👩‍💻 للمطوّرين
+ما زبط؟ ابعتلي على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)** أو افتح [Issue](https://github.com/designibraheem-bot/PowerMeter/issues).
+
+</details>
+
+<details><summary><b>❓ أسئلة شائعة</b></summary>
+
+<br>
+
+<p align="center"><img src="docs/screenshot-help.jpg" width="100%" alt="تبويب المساعدة"></p>
+
+**ليش بيوقف لما أشيل الشاحن؟**
+لأنه وقتها الجهاز بيسحب من البطارية مش من كهربا البيت. لما ترجع تشحن، الطاقة اللي صرفتها بتنحسب مع الشحن.
+
+**بيأثر على أداء الجهاز؟**
+تقريباً لأ. بيقرأ العدّادات كل ثانيتين بس، وما بيصحّي كرت الشاشة إذا كان نايم.
+
+**بقدر أغيّر السعر بعدين؟**
+أكيد، من تبويب **⚙️ الإعدادات والجهاز**.
+
+</details>
+
+<details><summary><b>🗑️ إلغاء التثبيت</b></summary>
+
+<br>
+
+1. شغّل `tools\startup-off.bat`
+2. شغّل `STOP.bat`
+3. احذف أيقونتي سطح المكتب، واحذف المجلد
+
+ما بيضل أي شي على الجهاز.
+
+</details>
+
+<details><summary><b>👩‍💻 للمطوّرين</b></summary>
+
+<br>
+
+<div dir="ltr">
 
 ```
-app/            العداد (Python بدون مكتبات خارجية) + sampler.ps1 (القراءات) + tray.ps1 (الأيقونة والمراقب)
-app/web/        الصفحة (HTML/CSS/JS بدون مكتبات)
-tools/          سكربتات التثبيت والتشغيل مع ويندوز
-tests/          الاختبارات
+app/            meter (Python, no third-party packages) + sampler.ps1 (readings) + tray.ps1 (icon & supervisor)
+app/web/        dashboard (plain HTML/CSS/JS)
+tools/          install & Windows-startup scripts
+tests/          test suite
+docs/           README images
 ```
-
-تشغيل الاختبارات (بتستخدم مجلد مؤقت وما بتلمس بياناتك):
 
 ```
 python tests/test_all.py
 ```
 
-## 💜 تابعني
-
-إذا عجبك البرنامج، تابعني على انستقرام **[‎@ibraheem__designer‎](https://www.instagram.com/ibraheem__designer/)**: أدوات وتصاميم جديدة، وهناك بتقدر تبعتلي اقتراحاتك ومشاكلك.
-
-## 📄 الرخصة
-
-[MIT](LICENSE): حر للاستخدام والتعديل والمشاركة.
-
 </div>
 
----
+الاختبارات بتستخدم مجلد مؤقت وما بتلمس بياناتك.
 
-## English summary
+</details>
+
+<details><summary><b>📜 سجل الإصدارات</b></summary>
+
+<br>
+
+- **1.0.0** أول نسخة: قياس حي، شريط الكيلو، الأيام والشهور، البرامج، الجلسات، الميزانيات، دقة القياس، صحة البطارية، والتشغيل التلقائي مع ويندوز.
+
+</details>
+
+<details><summary><b>🌍 English</b></summary>
+
+<br>
+
+<div dir="ltr">
 
 **Power Meter** measures how much electricity a Windows laptop draws from the wall, in W and kWh, and turns it into cost at your tariff. It runs locally with no cloud, account or telemetry.
 
 - Live reading every 2 s: CPU via Windows Energy Meter (RAPL), NVIDIA GPU via `nvidia-smi` (without waking a sleeping GPU), battery charge rate, and a learned screen/other estimate that accounts for brightness. A load-dependent charger-efficiency model gives the wall draw.
 - Counts **only while plugged in**. Energy used on battery is counted later as charging energy, so nothing is double-counted.
 - Per-app attribution, sessions, budgets, a monthly bill forecast, battery health, CSV export and a printable report.
-- Auto-starts with Windows and restarts itself if it stops. Tray icon shows live watts.
+- Auto-starts with Windows and restarts itself if it stops. The tray icon shows live watts.
 - **Requirements:** Windows 10/11 and Python 3.10+ (added to PATH). No third-party packages.
-- **Install:** download `PowerMeter.zip` from Releases, extract it and run `INSTALL.bat`.
+- **Install:** [download PowerMeter.zip](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip), extract it and run `INSTALL.bat`.
+- The UI is in Arabic. Tested on Intel + NVIDIA laptops; on AMD CPUs it falls back to a utilisation-based estimate.
 - Made by Ibraheem. Follow on Instagram: [@ibraheem__designer](https://www.instagram.com/ibraheem__designer/)
-- UI is in Arabic. Tested on Intel + NVIDIA laptops; on AMD CPUs it falls back to a utilisation-based estimate.
+
+</div>
+
+</details>
+
+## 📄 الرخصة
+
+MIT: استخدمه وعدّله وشاركه بحرية.
+
+</div>

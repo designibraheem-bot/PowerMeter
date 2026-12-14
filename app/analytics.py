@@ -117,8 +117,21 @@ def battery_health():
     return dict(_battery)
 
 
+def native_battery():
+    """مصدر أسرع من powercfg (درايفر البطارية مباشرة). meter بيربطه بالقياس؛ None = ما في."""
+    return None
+
+
 def refresh_battery():
-    """يقرأ تقرير البطارية من ويندوز (powercfg): السعة الأصلية والحالية وعدد الدورات."""
+    """السعة الأصلية والحالية وعدد الدورات: من درايفر البطارية، وإلا من تقرير ويندوز (powercfg)."""
+    try:
+        info = native_battery()
+    except Exception as e:
+        print("battery native error:", type(e).__name__)
+        info = None
+    if info:
+        _battery.update(info)
+        return
     path = os.path.join(tempfile.gettempdir(), f"meter_battery_{os.getpid()}.xml")
     try:
         subprocess.run(["powercfg", "/batteryreport", "/xml", "/output", path], capture_output=True, timeout=30,
@@ -158,3 +171,91 @@ def summary_text(apps_today, now=None):
     if f["forecast_cost"] is not None:
         lines.append(f"توقّع آخر الشهر: {f['forecast_wh'] / 1000:.1f} kWh ≈ {f['forecast_cost']:.2f} {cur}")
     return "\n".join(lines)
+
+
+# ───────────────────────── نصائح للتوفير ─────────────────────────
+NIGHT_HOURS = range(1, 6)        # 1 الفجر لـ 6 الصبح
+
+
+def plugged_hours_per_day(now, hrs):
+    """متوسط ساعات الشحن باليوم (آخر 7 أيام كاملة فيها بيانات)."""
+    days = [r for r in daily(8, now, hrs)[:-1] if r["sec"] > 0]
+    return sum(r["sec"] for r in days) / len(days) / 3600.0 if days else None
+
+
+def tips(now=None, hrs=None, apps_month=(), live=None):
+    """نصائح مبنية على بياناتك أنت، مرتبة حسب قديش بتوفّر بالشهر. كل نصيحة: icon, title, text, saving."""
+    now = now or dtm.datetime.now()
+    hrs = hrs if hrs is not None else acc.hours_snapshot()
+    live = live if live is not None else dict(acc.live)
+    cur, p = cfg["currency"], price()
+    days_in_month = calendar.monthrange(now.year, now.month)[1]
+    month_wh = period_wh(now.strftime("%Y-%m"), hrs)
+    per_day_h = plugged_hours_per_day(now, hrs)
+    out = []
+
+    def money(wh):
+        return f"{wh / 1000 * p:.2f} {cur}"
+
+    # 1) أغلى برنامج هالشهر
+    apps = [a for a in apps_month if a["wh"] > 0]
+    if apps and month_wh > 0:
+        top = apps[0]
+        share = top["wh"] / month_wh * 100
+        if share >= 5:
+            out.append({"icon": "🏆", "title": f"{top['app']} أغلى برنامج هالشهر",
+                        "text": f"كلّفك {money(top['wh'])} لحد الآن ({share:.0f}% من استهلاك الجهاز).", "saving": None})
+
+    # 2) برنامج بيستهلك بالخلفية وإنت مش شغّال عليه
+    for a in apps[:10]:
+        if month_wh > 0 and a["wh"] / month_wh >= 0.03 and a.get("fg_sec", 0) < 300:
+            out.append({"icon": "🕵️", "title": f"{a['app']} شغّال بالخلفية",
+                        "text": f"استهلك {money(a['wh'])} هالشهر وإنت تقريباً ما فتحته قدامك. إذا مش محتاجه، سكّره أو امنعه يشتغل مع ويندوز.",
+                        "saving": a["wh"] / 1000 * p / max(1, now.day) * days_in_month})
+            break
+
+    # 3) سطوع الشاشة
+    b = live.get("brightness")
+    if b is not None and b > 60 and per_day_h:
+        save_w = acc.bright_slope() * (b - 50)
+        saving = save_w * per_day_h * days_in_month / 1000 * p
+        if save_w >= 0.5:
+            out.append({"icon": "🔆", "title": f"السطوع {b:.0f}%",
+                        "text": f"لو نزّلته لـ 50% بتوفّر حوالي {save_w:.1f} واط، يعني ≈ {saving:.2f} {cur} بالشهر حسب استخدامك.",
+                        "saving": saving})
+
+    # 4) الجهاز بيضل شغّال بالليل
+    nights, night_wh, night_sec = 0, 0.0, 0.0
+    for i in range(1, 8):
+        d = (now - dtm.timedelta(days=i)).strftime(DAY)
+        sec = sum(hrs.get(f"{d} {h:02d}", {}).get("sec", 0) for h in NIGHT_HOURS)
+        if sec >= 2 * 3600:
+            nights += 1
+            night_wh += sum(hrs.get(f"{d} {h:02d}", {}).get("wh", 0) for h in NIGHT_HOURS)
+            night_sec += sec
+    if nights >= 3 and night_sec:
+        avg_w = night_wh * 3600 / night_sec
+        saving = avg_w * len(NIGHT_HOURS) * days_in_month * nights / 7 / 1000 * p
+        out.append({"icon": "🌙", "title": "الجهاز بيضل شغّال بالليل",
+                    "text": f"آخر أسبوع ضل شغّال {nights} ليالي (متوسط {avg_w:.0f} واط). خلّيه ينام (Sleep) لما تخلص، بتوفّر ≈ {saving:.2f} {cur} بالشهر.",
+                    "saving": saving})
+
+    # 5) سحب عالي وهو خامل
+    quiet = [h["wh"] * 3600 / h["sec"] for k, h in hrs.items()
+             if h["sec"] >= 1800 and k >= (now - dtm.timedelta(days=7)).strftime("%Y-%m-%d %H")]
+    if len(quiet) >= 5:
+        base = sorted(quiet)[len(quiet) // 10]
+        if base > 30 and per_day_h:
+            saving = (base - 25) * per_day_h * days_in_month / 1000 * p
+            out.append({"icon": "💤", "title": f"أقل سحب عندك {base:.0f} واط",
+                        "text": f"حتى بأهدى ساعاتك الجهاز بيسحب {base:.0f} واط، وهذا عالي للابتوب. جرّب وضع «توفير الطاقة» بويندوز وسكّر البرامج اللي بالخلفية.",
+                        "saving": saving})
+
+    # 6) كرت الشاشة صاحي على الفاضي
+    if live.get("gpu_w") and live["gpu_w"] > 5 and (live.get("gpu_util") or 0) < 3 and not live.get("gpu_sleep") and per_day_h:
+        saving = live["gpu_w"] * per_day_h * days_in_month / 1000 * p
+        out.append({"icon": "🎮", "title": "كرت الشاشة صاحي وهو فاضي",
+                    "text": f"بيسحب {live['gpu_w']:.0f} واط بدون شغل. في برنامج ماسكه (متصفح أو برنامج تصميم)؛ سكّره أو خلّيه يستخدم كرت الشاشة المدمج.",
+                    "saving": saving})
+
+    return sorted(out, key=lambda t: -(t["saving"] or 0))

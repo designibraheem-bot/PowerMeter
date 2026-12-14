@@ -77,6 +77,18 @@ for /f %%p in ('%PY% -c "import json;print(json.load(open('config.json',encoding
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); Set-Content -Path (Join-Path $d 'Power Meter Dashboard.url') -Value \"[InternetShortcut]`r`nURL=http://127.0.0.1:!PORT!\""
 echo  [OK] Desktop shortcuts: "Power Meter" (start) and "Power Meter Dashboard" (open page)
 
+rem ---- 4b. Settings > Apps entry, so it can be removed like any program (current user only, no admin) ----
+set "UKEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PowerMeter"
+reg add "%UKEY%" /v DisplayName /d "Power Meter" /f >nul
+reg add "%UKEY%" /v DisplayVersion /d "1.2.0" /f >nul
+reg add "%UKEY%" /v Publisher /d "Ibraheem (@ibraheem__designer)" /f >nul
+reg add "%UKEY%" /v DisplayIcon /d "shell32.dll,13" /f >nul
+reg add "%UKEY%" /v InstallLocation /d "%~dp0" /f >nul
+reg add "%UKEY%" /v UninstallString /d "\"%~dp0UNINSTALL.bat\"" /f >nul
+reg add "%UKEY%" /v NoModify /t REG_DWORD /d 1 /f >nul
+reg add "%UKEY%" /v NoRepair /t REG_DWORD /d 1 /f >nul
+echo  [OK] Listed in Windows Settings ^> Apps (uninstall from there, or run UNINSTALL.bat)
+
 rem ---- 5. Start with Windows? ----
 echo.
 if not defined SILENT (

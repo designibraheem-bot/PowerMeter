@@ -306,6 +306,116 @@ check("إعدادات: نص بدل رقم مرفوض", config.update_settings({"
 check("إعدادات: مفاتيح غريبة تنتجاهل", config.update_settings({"port": 1})[0] is False and cfg["port"] != 1)
 cfg.update(price_per_kwh=old_price, currency="₪", alert_kwh=1.0)
 
+# ───── إعدادات جديدة: قابس ذكي وأسماء البرامج ─────
+ok, msg = config.update_settings({"plug_type": "shelly", "plug_host": "http://192.168.1.50/"})
+check("قابس: حفظ نوع وعنوان (وتنظيف http:// و /)", ok and cfg["smart_plug"] == {"type": "shelly", "host": "192.168.1.50"}, (msg, cfg["smart_plug"]))
+check("قابس: عنوان فيه مسار مرفوض", config.update_settings({"plug_type": "shelly", "plug_host": "1.2.3.4/evil?x"})[0] is False)
+check("قابس: نوع غريب مرفوض", config.update_settings({"plug_type": "kasa", "plug_host": "1.2.3.4"})[0] is False)
+ok, _ = config.update_settings({"plug_type": "", "plug_host": "whatever"})
+check("قابس: «بدون قابس» بيمسح العنوان", ok and cfg["smart_plug"] == {"type": "", "host": ""})
+ok, msg = config.update_settings({"app_aliases": "msedgewebview2 = Edge\nmsedge = Edge\n\n  Code  =  VS Code ", "app_hidden": "svchost\nSvcHost\n"})
+check("أسماء: تنقرا سطر سطر (بدون فراغات زايدة، وحروف صغيرة للمفتاح)",
+      ok and cfg["app_aliases"] == {"msedgewebview2": "Edge", "msedge": "Edge", "code": "VS Code"} and cfg["app_hidden"] == ["svchost"], (msg, cfg["app_aliases"], cfg["app_hidden"]))
+check("أسماء: سطر بدون = مرفوض", config.update_settings({"app_aliases": "chrome"})[0] is False)
+rows = [{"app": "msedge", "wh": 2.0, "fg_sec": 10.0, "fg_wh": 1.0}, {"app": "msedgewebview2", "wh": 1.0, "fg_sec": 0.0, "fg_wh": 0.0},
+        {"app": "svchost", "wh": 5.0, "fg_sec": 0.0, "fg_wh": 0.0}, {"app": "chrome", "wh": 0.5, "fg_sec": 3.0, "fg_wh": 0.2}]
+vis, hid = meter.group_apps(rows)
+check("أسماء: الدمج تحت الاسم الجديد والمخفي ينفصل", [r["app"] for r in vis] == ["Edge", "chrome"] and vis[0]["wh"] == 3.0
+      and sorted(vis[0]["raw"]) == ["msedge", "msedgewebview2"] and hid == 5.0, (vis, hid))
+check("أسماء: التصدير بيدمج بس ما بيخفي", [r["app"] for r in meter.group_apps(rows, hide=False)[0]] == ["svchost", "Edge", "chrome"])
+check("أسماء: الاسم اللي بيظهر بالحالة", meter.display_name("MSEDGE") == "Edge" and meter.display_name(None) is None)
+cfg.update(app_aliases={}, app_hidden=[])
+
+# ───── القابس الذكي: قراءة حقيقية من سيرفر مزيّف ─────
+import plug  # noqa: E402
+from http.server import BaseHTTPRequestHandler  # noqa: E402
+FAKE = {"/rpc/Switch.GetStatus?id=0": {"apower": 41.5}, "/cm?cmnd=Status%208": {"StatusSNS": {"ENERGY": {"Power": [10, 5]}}}}
+
+
+class FakePlug(BaseHTTPRequestHandler):
+    gen1 = False
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        body = {"power": 33.0} if (self.path == "/meter/0" and FakePlug.gen1) else FAKE.get(self.path)
+        if body is None or (FakePlug.gen1 and self.path.startswith("/rpc")):
+            self.send_response(404); self.end_headers(); return
+        data = json.dumps(body).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
+
+
+fake = ThreadingHTTPServer(("127.0.0.1", 0), FakePlug)
+threading.Thread(target=fake.serve_forever, daemon=True).start()
+fh = f"127.0.0.1:{fake.server_address[1]}"
+check("قابس: Shelly الجيل الجديد", plug.fetch("shelly", fh) == 41.5)
+FakePlug.gen1 = True
+check("قابس: Shelly الجيل الأول (/meter/0)", plug.fetch("shelly", fh) == 33.0)
+FakePlug.gen1 = False
+check("قابس: Tasmota بأكثر من مخرج = المجموع", plug.fetch("tasmota", fh) == 15.0)
+try:
+    plug.fetch("shelly", "127.0.0.1:1", timeout=1); refused = False
+except Exception:
+    refused = True
+check("قابس: عنوان ما بيرد = خطأ (والعداد بيرجع للتقدير)", refused)
+cfg["smart_plug"] = {"type": "shelly", "host": fh}
+with plug._lock:
+    plug._state.update(w=41.5, t=time.time(), err=None, key=plug.configured())
+check("قابس: قراءة جديدة بتنقرا", plug.reading() == 41.5 and plug.status()["live"])
+with plug._lock:
+    plug._state["t"] = time.time() - 60
+check("قابس: قراءة قديمة ما بتنقرا", plug.reading() is None)
+
+# ───── الحساب مع القابس ─────
+reset()
+acc.wall_reading = lambda: 50.0
+infos = run(6, T0, cpu_w=20)
+check("قابس بالحساب: الإجمالي = قراءة القابس بالضبط", infos and all(abs(i["total_w"] - 50.0) < 1e-9 for i in infos), [i["total_w"] for i in infos])
+h = next(iter(acc.hours.values()))
+check("قابس بالحساب: التوزيع لسا مجموعه = الإجمالي", abs(h["wh"] - (h["cpu"] + h["gpu"] + h["other"] + h["chg"])) < 1e-9)
+check("قابس بالحساب: الدقة «ممتازة» و100% مقاس", acc.state_snapshot()["accuracy"]["level"] == "excellent" and acc.state_snapshot()["accuracy"]["measured_pct"] == 100.0)
+reset()
+run(6, T0 + 100, cpu_w=20, online=False, dis=40000)
+check("قابس بالحساب: على البطارية ما بينحسب حتى لو القابس بيقرأ", total_hours_wh() == 0)
+acc.wall_reading = lambda: None
+reset()
+infos = run(6, T0, cpu_w=20)
+check("بدون قابس: رجع للنموذج", infos and abs(infos[-1]["total_w"] - wall()) < 0.5 and acc.live["wall_source"] == "model", (infos[-1]["total_w"], wall()))
+cfg["smart_plug"] = {"type": "", "host": ""}
+
+# ───── نصائح ─────
+now = dtm.datetime(2026, 12, 20, 12, 0)
+hrs = {}
+for d in range(1, 8):
+    day = (now - dtm.timedelta(days=d)).strftime("%Y-%m-%d")
+    for hh in range(24):                              # شغّال 24 ساعة: 40 واط بالنهار و35 بالليل
+        w = 35.0 if hh < 6 else 40.0
+        hrs[f"{day} {hh:02d}"] = {"wh": w, "sec": 3600.0, "cpu": 0, "gpu": 0, "other": 0, "chg": 0, "peak": w, "min": w}
+apps_month = [{"app": "chrome", "wh": 1000.0, "fg_sec": 9000.0, "fg_wh": 500.0}, {"app": "OneDrive", "wh": 300.0, "fg_sec": 0.0, "fg_wh": 0.0}]
+tp = analytics.tips(now, hrs, apps_month, {"brightness": 90, "gpu_w": 12.0, "gpu_util": 0, "gpu_sleep": False})
+titles = " | ".join(t["title"] for t in tp)
+check("نصائح: أغلى برنامج، خلفية، سطوع، ليل، خامل، كرت", all(k in titles for k in ("chrome", "OneDrive", "السطوع", "بالليل", "أقل سحب", "كرت")), titles)
+check("نصائح: مرتبة حسب التوفير والأرقام منطقية", [t["saving"] or 0 for t in tp] == sorted([t["saving"] or 0 for t in tp], reverse=True)
+      and all((t["saving"] is None or 0 < t["saving"] < 1000) for t in tp), [(t["title"], t["saving"]) for t in tp])
+check("نصائح: بدون بيانات = ولا نصيحة", analytics.tips(now, {}, [], {}) == [])
+
+# ───── القياس من الجهاز (sampler.py) وقائمة العمليات ─────
+import sampler  # noqa: E402
+smp = sampler.Sampler()
+o1 = smp.read(); time.sleep(1.1); o2 = smp.read()
+allowed = {"ts", "cpu_pwh", "cpu_mw", "cpu_util", "online", "charging", "discharging", "discharge_mw", "charge_mw",
+           "battery_pct", "gpu_w", "gpu_util", "gpu_temp", "gpu_sleep", "brightness"}
+check("قياس: نفس مفاتيح sampler.ps1 وأنواع رقمية", set(o2) <= allowed and isinstance(o2["ts"], int)
+      and all(isinstance(v, (int, float, bool)) for v in o2.values()), o2)
+check("قياس: عدّاد الطاقة بيزيد (إذا الجهاز فيه)", "cpu_pwh" not in o2 or o2["cpu_pwh"] >= o1.get("cpu_pwh", 0), (o1.get("cpu_pwh"), o2.get("cpu_pwh")))
+snap = procs.snapshot()
+check("عمليات: قائمة كاملة فيها هالعملية نفسها ووقتها بيزيد", os.getpid() in snap and snap[os.getpid()][1] > 0 and 0 not in snap, len(snap))
+old = procs.snapshot_toolhelp()
+common = set(snap) & set(old)
+check("عمليات: الطريقة الجديدة بتطابق القديمة وبتشوف أكثر", common and len(snap) >= len(old)
+      and all(snap[p][0] == old[p][0] for p in common), (len(snap), len(old)))
+
 # ───── الخادم HTTP ─────
 reset(); run(6, time.time() - 20)
 srv = ThreadingHTTPServer(("127.0.0.1", 0), meter.Handler)
@@ -351,6 +461,15 @@ for p in ("/static/..%5capp.py", "/static/../meter.py", "/static/x.py", "/static
 check("أمان: Origin غريب مرفوض", req("POST", "/api/ack", {}, {"Origin": "http://evil.example"})[0] == 403)
 check("أمان: Host غريب مرفوض", req("GET", "/api/state", None, {"Host": "evil.example"})[0] == 403)
 check("أمان: Origin نفس اللوحة مقبول", req("POST", "/api/ack", {}, {"Origin": f"http://127.0.0.1:{port}"})[0] == 200)
+s, b = req("GET", "/api/details"); d = json.loads(b)
+check("http: details فيه النصائح والقابس وأسماء البرامج", all(k in d for k in ("tips", "plug", "app_rules")) and "hidden_wh" in d["apps"]["today"], list(d))
+s, b = req("POST", "/api/plug/test", {"type": "shelly", "host": fh}); r = json.loads(b)
+check("http: تجربة القابس", s == 200 and r["ok"] and r["w"] == 41.5, r)
+s, b = req("POST", "/api/plug/test", {"type": "shelly", "host": "bad host/x"}); check("http: تجربة قابس بعنوان خربان", json.loads(b)["ok"] is False)
+check("أمان: تجربة القابس من موقع غريب مرفوضة", req("POST", "/api/plug/test", {"type": "shelly", "host": fh}, {"Origin": "http://evil.example"})[0] == 403)
+s, b = req("POST", "/api/settings", {"app_aliases": "chrome = Chrome"}); check("http: حفظ أسماء البرامج", json.loads(b)["ok"] and cfg["app_aliases"] == {"chrome": "Chrome"})
+cfg["app_aliases"] = {}
+fake.shutdown()
 srv.shutdown()
 config.CFG_PATH = orig_cfg_path
 

@@ -49,10 +49,15 @@ total_wh_run = sum(h["wh"] for h in hours.values())
 live = {"total_w": 0.0, "cpu_w": 0.0, "gpu_w": 0.0, "other_w": 0.0, "charge_w": 0.0,
         "cpu_util": None, "gpu_util": None, "gpu_temp": None, "battery_pct": None,
         "online": None, "charging": None, "discharging": None, "mode": "start", "updated": 0.0,
-        "top_app": None, "fg_app": None, "cpu_source": None, "gpu_sleep": None, "brightness": None, "loss_w": 0.0}
+        "top_app": None, "fg_app": None, "cpu_source": None, "gpu_sleep": None, "brightness": None, "loss_w": 0.0, "wall_source": None}
 sess = {"start": time.time(), "wh": 0.0, "sec": 0.0, "peak": 0.0, "min": None, "bat_sec": 0.0}   # bat_sec: وقت على البطارية (ما انحسب)
 prev = {"t": None, "pwh": None, "gpu": None, "dis": None, "online": None}
 recent = deque(maxlen=400)                    # (وقت، واط) لآخر ~10 دقائق
+
+
+def wall_reading():
+    """قراءة قابس ذكي (واط من الحيط) إذا موجودة وجديدة، وإلا None. meter بيربطها بـ plug.reading."""
+    return None
 
 
 def hour_key(dt):
@@ -232,10 +237,20 @@ def process(s):
 
     # ── على الشاحن: نحسب السحب من الحيط ──
     charge_dc = chg_mw / 1000.0 if (s.get("charging") and chg_mw not in (None, NO_VALUE) and chg_mw > 0) else 0.0
-    dc_wh = cpu_wh / VRM_EFF + gpu_wh + (other_watts_now() + charge_dc / CHARGE_EFF) * dt / 3600.0
-    e = charger_eff(dc_wh * 3600.0 / dt)
-    total_wh = dc_wh / e
-    chg_wh = charge_dc * dt / 3600.0 / CHARGE_EFF / e
+    plug_w = wall_reading()
+    if plug_w is not None:
+        # ── قابس ذكي: الرقم من الحيط مقاس فعلاً. القطع المقاسة بتنعرض منه، والباقي = الشاشة والقطع والفقد ──
+        total_wh = plug_w * dt / 3600.0
+        e = charger_eff(plug_w * eff())
+        dc_wh = total_wh * e
+        chg_wh = min(total_wh, charge_dc * dt / 3600.0 / CHARGE_EFF / e)
+        source_wall = "plug"
+    else:
+        dc_wh = cpu_wh / VRM_EFF + gpu_wh + (other_watts_now() + charge_dc / CHARGE_EFF) * dt / 3600.0
+        e = charger_eff(dc_wh * 3600.0 / dt)
+        total_wh = dc_wh / e
+        chg_wh = charge_dc * dt / 3600.0 / CHARGE_EFF / e
+        source_wall = "model"
     other_wh = max(0.0, total_wh - cpu_wh - gpu_wh - chg_wh)       # الباقي = الشاشة والقطع + فقد التحويل
     total_w = total_wh * 3600.0 / dt
     loss_w = (total_wh - dc_wh) * 3600.0 / dt + cpu_w * (1 / VRM_EFF - 1)
@@ -244,7 +259,7 @@ def process(s):
         split_add(p["t"], now, total_wh, cpu_wh, gpu_wh, other_wh, chg_wh, total_w)
         total_wh_run += total_wh
         live.update(total_w=total_w, cpu_w=cpu_w, gpu_w=gpu_avg, other_w=other_wh * 3600.0 / dt,
-                    charge_w=chg_wh * 3600.0 / dt, loss_w=loss_w, mode="plugged", cpu_source=source)
+                    charge_w=chg_wh * 3600.0 / dt, loss_w=loss_w, mode="plugged", cpu_source=source, wall_source=source_wall)
         recent.append((now, total_w))
         sess["wh"] += total_wh
         sess["sec"] += dt
@@ -300,6 +315,9 @@ def state_snapshot():
 
 def accuracy_info(day_wh, measured_wh):
     """قديش من الرقم مقاس مباشرة، ومستوى الثقة بالباقي. يُستدعى تحت القفل."""
+    if live.get("wall_source") == "plug" and live.get("mode") == "plugged":
+        return {"level": "excellent", "note": "مقاس مباشرة من القابس الذكي (من الحيط)", "learn_n": calib["n"],
+                "measured_pct": 100.0, "bright_slope": bright_slope(), "screen_learned": bool(calib.get("scr")), "plug": True}
     if calib.get("calibrated_at"):
         level, note = "excellent", "معايَر بقابس ذكي"
     elif live.get("cpu_source") == "model":

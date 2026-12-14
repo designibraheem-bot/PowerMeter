@@ -36,6 +36,7 @@ const onBattery = () => S && S.now.mode === 'battery';
 /* ═════════ ساعة بالملي ثانية ═════════ */
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 setInterval(() => {
+  if (document.hidden) return;
   const d = new Date();
   $('clk').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
   $('date').textContent = `${DAYS[d.getDay()]} ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -101,10 +102,10 @@ function gaugeInit() {
   const ang = f => (135 + 270 * f) * Math.PI / 180, pt = (f, r) => [150 + r * Math.cos(ang(f)), 150 + r * Math.sin(ang(f))];
   let ticks = '';
   for (let i = 0; i <= 20; i++) { const [x1, y1] = pt(i / 20, 98), [x2, y2] = pt(i / 20, i % 5 ? 103 : 107);
-    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${i % 5 ? .12 : .3})" stroke-width="${i % 5 ? 1 : 2}" stroke-linecap="round"/>`; }
-  const labels = [0, .25, .5, .75, 1].map(f => { const [x, y] = pt(f, 146); return `<text x="${x}" y="${y + 4}" fill="#8a93a6" font-size="12" text-anchor="middle">${Math.round(GMAX * f)}</text>`; }).join('');
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:rgba(var(--ink),${i % 5 ? .12 : .3})" stroke-width="${i % 5 ? 1 : 2}" stroke-linecap="round"/>`; }
+  const labels = [0, .25, .5, .75, 1].map(f => { const [x, y] = pt(f, 146); return `<text x="${x}" y="${y + 4}" style="fill:var(--mut)" font-size="12" text-anchor="middle">${Math.round(GMAX * f)}</text>`; }).join('');
   svg.innerHTML = `<defs><filter id="gglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
-    `<circle cx="150" cy="150" r="${GR}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="20" stroke-linecap="round" stroke-dasharray="${GL} ${GC}" transform="rotate(135 150 150)"/>` +
+    `<circle cx="150" cy="150" r="${GR}" fill="none" style="stroke:rgba(var(--ink),.06)" stroke-width="20" stroke-linecap="round" stroke-dasharray="${GL} ${GC}" transform="rotate(135 150 150)"/>` +
     ticks + labels + '<g filter="url(#gglow)">' +
     PARTS.map(k => `<circle class="seg-arc" id="ga-${k}" cx="150" cy="150" r="${GR}" fill="none" stroke="var(--${k})" stroke-width="20" stroke-dasharray="0 ${GC}" transform="rotate(135 150 150)"/>`).join('') +
     `<circle id="g-tip" r="7" fill="#fff" style="transition:cx .9s cubic-bezier(.2,.8,.2,1),cy .9s cubic-bezier(.2,.8,.2,1)"/></g>`;
@@ -128,12 +129,12 @@ function spark(el, vals, cur) {
   const n = vals.length, mx = Math.max(1e-9, ...vals), W = 240, H = 44, bw = W / n;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#ebb129" stop-opacity=".55"/></linearGradient></defs>` +
     vals.map((v, i) => { const h = v > 0 ? Math.max(2, v / mx * (H - 2)) : 1.5;
-      return `<rect x="${i * bw + bw * .14}" y="${H - h}" width="${bw * .72}" height="${h}" rx="1.5" fill="${v > 0 ? 'url(#sg)' : 'rgba(255,255,255,.06)'}" opacity="${i === cur ? 1 : .7}"/>`; }).join('') + '</svg>';
+      return `<rect x="${i * bw + bw * .14}" y="${H - h}" width="${bw * .72}" height="${h}" rx="1.5" style="fill:${v > 0 ? 'url(#sg)' : 'rgba(var(--ink),.06)'}" opacity="${i === cur ? 1 : .7}"/>`; }).join('') + '</svg>';
 }
 
 function ring(el, pct, color) {
   const r = 32, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
-  el.innerHTML = `<svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="8"/>` +
+  el.innerHTML = `<svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" style="stroke:rgba(var(--ink),.07)" stroke-width="8"/>` +
     `<circle cx="39" cy="39" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" style="transition:stroke-dasharray .8s"/></svg>` +
     `<span>${pct == null ? '–' : Math.round(p) + '%'}</span>`;
 }
@@ -150,8 +151,9 @@ function renderAccuracy(s) {
     ['كرت الشاشة', !hasGpu ? '–' : n.gpu_sleep ? ok('نايم = 0 واط') : ok('مقاس من NVIDIA')],
     ['شحن البطارية', ok('مقاس من البطارية')],
     ['الشاشة والقطع', a.learn_n >= 150 ? ok('متعلَّم من البطارية') : est('تقدير (بيتعلّم)')],
-    ['فقد الشاحن والتحويل', est('نموذج فيزيائي')],
-    ['معايرة بقابس ذكي', a.level === 'excellent' ? ok('معايَر') : '<span class="mut">اختياري</span>'],
+    ['فقد الشاحن والتحويل', a.plug ? ok('داخل بقراءة القابس') : est('نموذج فيزيائي')],
+    a.plug ? ['المجموع من الحيط', ok('مقاس من القابس الذكي')]
+      : ['معايرة بقابس ذكي', a.level === 'excellent' ? ok('معايَر') : '<span class="mut">اختياري</span>'],
   ]);
 }
 
@@ -181,6 +183,7 @@ function renderLive(s) {
   if (D) spark($('sp-m'), D.daily.map(d => d.wh), D.daily.length - 1);
 
   renderAccuracy(s);
+  renderTips();
   const state = n.charge_w > 0.5 ? 'بتشحن' : n.online ? 'على الشاحن' : 'بتفضى';
   const hasGpu = n.gpu_temp != null || n.gpu_sleep;
   $('kv-live').innerHTML = kv([
@@ -217,13 +220,22 @@ document.querySelectorAll('#range-btns button').forEach(b => b.onclick = () => {
 $('parts').onchange = () => { seriesAt = 0; loadSeries(); };
 const markRange = () => document.querySelectorAll('#range-btns button').forEach(b => b.classList.toggle('on', b.dataset.range === range));
 
+function renderTips() {
+  if (!D) return;
+  $('tips').innerHTML = D.tips.length ? D.tips.map(t => `<div class="tipc"><div class="ic">${t.icon}</div><div><b>${esc(t.title)}</b><div class="sub" style="margin:0">${esc(t.text)}</div></div>` +
+    (t.saving >= 0.01 ? `<div class="sv">وفّر ≈ ${L(nf(t.saving, 2) + ' ' + cur())}<br><span class="mut">بالشهر</span></div>` : '') + '</div>').join('')
+    : '<div class="empty" style="padding:14px">لسا ما في نصائح. بتطلع لما يتجمّع كم يوم من البيانات.</div>';
+}
+
 /* ═════════ تبويب: البرامج ═════════ */
 function renderApps() {
   if (!D || !S || selecting()) return;
   const a = D.apps[period], total = Math.max(a.total_wh, 1e-9), share = wh => nf(wh / total * 100, 1) + '%';
   const bar = wh => `<div class="pbar"><div style="width:${Math.min(100, wh / total * 100)}%"></div></div>`;
-  const rows = a.rows.filter(r => r.wh > 0).slice(0, 15).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.app)}</td><td>${mwh(r.wh)}</td><td>${bar(r.wh)}${share(r.wh)}</td><td>${money(r.wh, 4)}</td></tr>`).join('');
+  const rawNames = r => r.raw && (r.raw.length > 1 || r.raw[0] !== r.app) ? ` <span class="mut" title="${esc(r.raw.join(', '))}">(${esc(r.raw.slice(0, 3).join('، '))}${r.raw.length > 3 ? '…' : ''})</span>` : '';
+  const rows = a.rows.filter(r => r.wh > 0).slice(0, 15).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.app)}${rawNames(r)}</td><td>${mwh(r.wh)}</td><td>${bar(r.wh)}${share(r.wh)}</td><td>${money(r.wh, 4)}</td></tr>`).join('');
   $('apps-rows').innerHTML = (rows || '<tr><td colspan="5" class="empty">لسا ما في بيانات بهالفترة</td></tr>') +
+    (a.hidden_wh > 0 ? `<tr class="sys"><td>—</td><td>برامج مخفية</td><td>${mwh(a.hidden_wh)}</td><td>${bar(a.hidden_wh)}${share(a.hidden_wh)}</td><td>${money(a.hidden_wh, 4)}</td></tr>` : '') +
     `<tr class="sys"><td>—</td><td>الجهاز نفسه (شاشة، خامل، شحن)</td><td>${mwh(a.system_wh)}</td><td>${bar(a.system_wh)}${share(a.system_wh)}</td><td>${money(a.system_wh, 4)}</td></tr>` +
     `<tr><td></td><td><b>المجموع</b></td><td><b>${mwh(a.total_wh)}</b></td><td></td><td><b>${money(a.total_wh, 4)}</b></td></tr>`;
   const fg = a.rows.filter(r => r.fg_sec > 0).sort((x, y) => y.fg_sec - x.fg_sec).slice(0, 15);
@@ -232,6 +244,18 @@ function renderApps() {
   document.querySelectorAll('#apps-btns button').forEach(b => b.classList.toggle('on', b.dataset.period === period));
 }
 document.querySelectorAll('#apps-btns button').forEach(b => b.onclick = () => { period = b.dataset.period; renderApps(); });
+const appsForm = $('apps-form');
+let appsFilled = false;
+function fillApps(force) {
+  if (!D || (appsFilled && !force) || appsForm.contains(document.activeElement)) return;
+  appsForm.elements.app_aliases.value = D.app_rules.aliases; appsForm.elements.app_hidden.value = D.app_rules.hidden; appsFilled = true;
+}
+appsForm.onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('/api/settings', Object.fromEntries(new FormData(appsForm)));
+  notice(r.msg || (r.ok ? 'انحفظت' : 'ما انحفظت'), r.ok);
+  if (r.ok) { await tickDetails(); fillApps(true); }
+};
 
 /* ═════════ تبويب: الأيام ═════════ */
 function pctBar(spent, budget) {
@@ -326,7 +350,29 @@ function renderDevice() {
   $('kv-cal').innerHTML = kv([['تعديل المعايرة الحالي', val(cal.offset_w, 1, 'W')],
     ['الشاشة وباقي القطع (تعلّمها العداد)', cal.learned_other_w != null ? val(cal.learned_other_w, 1, 'W') : 'لسا — بيتعلّمها لما تشتغل على البطارية']]);
   $('lnk-report').href = '/report?month=' + D.month;
+  renderPlug();
 }
+const plugForm = $('plug-form');
+let plugFilled = false;
+const PLUG_ERR = {URLError: 'ما في رد (العنوان غلط أو مطفي)', TimeoutError: 'ما ردّ بالوقت', HTTPError: 'العنوان مش قابس من هالنوع', KeyError: 'العنوان مش قابس من هالنوع', ValueError: 'قراءة غير مفهومة'};
+function renderPlug() {
+  const p = D.plug;
+  if (!plugFilled && !plugForm.contains(document.activeElement)) { plugForm.elements.plug_type.value = p.type; plugForm.elements.plug_host.value = p.host; plugFilled = true; }
+  $('kv-plug').innerHTML = !p.configured ? '' : kv([
+    ['الحالة', p.live ? '<span class="plug-live">✓ متصل — العداد بيستخدم قراءته</span>' : `<span class="est-t">مش متصل${p.err ? ' — ' + esc(PLUG_ERR[p.err] || p.err) : ''} (بيستخدم التقدير)</span>`],
+    ['آخر قراءة', p.w == null ? '–' : val(p.w, 1, 'W') + (p.age != null ? ' · قبل ' + dur(p.age) : '')]]);
+}
+plugForm.onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('/api/settings', Object.fromEntries(new FormData(plugForm)));
+  notice(r.msg || (r.ok ? 'انحفظت' : 'ما انحفظت'), r.ok);
+  if (r.ok) { plugFilled = false; tickDetails(); }
+};
+$('plug-test').onclick = async () => {
+  const f = plugForm.elements;
+  const r = await post('/api/plug/test', {type: f.plug_type.value, host: f.plug_host.value});
+  notice(r.msg || 'ما زبط', r.ok);
+};
 $('cal-go').onclick = async () => {
   const r = await post('/api/calibrate', {watts: $('cal-w').value}); notice(r.msg || (r.ok ? 'تمت المعايرة' : 'ما زبطت المعايرة'), r.ok); tickDetails();
 };
@@ -341,7 +387,7 @@ $('al-ok').onclick = async () => { await post('/api/ack'); tickState(); };
 /* ═════════ التبويبات والتحديث ═════════ */
 function renderTab() {
   if (tab === 'live' && S) renderLive(S);
-  else if (tab === 'apps') renderApps();
+  else if (tab === 'apps') { renderApps(); fillApps(); }
   else if (tab === 'days') { renderDays(); if (S) renderTable(S, true); }
   else if (tab === 'sess') { renderActive(); renderSessions(); }
   else if (tab === 'device') renderDevice();
@@ -368,8 +414,20 @@ async function tickState() {
 }
 async function tickDetails() { try { D = await get('/api/details'); renderTab(); } catch (e) { /* شريط الحالة بيبيّن */ } }
 
+/* ═════════ فاتح / داكن ═════════ */
+const themeIcon = () => $('theme-btn').textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️';
+$('theme-btn').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t; localStorage.setItem('theme', t); themeIcon();
+};
+themeIcon();
+
+/* الصفحة مخفية (تبويب ثاني أو مصغّرة): ما نسأل العداد ولا نرسم، وبنرجع نحدّث أول ما ترجع */
+const visible = () => !document.hidden;
+document.addEventListener('visibilitychange', () => { if (visible()) { seriesAt = 0; tickState(); tickDetails(); loadSeries(); } });
+
 markRange();
 showTab(location.hash.slice(1) || 'live');
 tickState(); tickDetails();
-setInterval(tickState, 1000); setInterval(tickDetails, 5000); setInterval(loadSeries, 3000);
+setInterval(() => visible() && tickState(), 1000); setInterval(() => visible() && tickDetails(), 5000); setInterval(() => visible() && loadSeries(), 3000);
 window.addEventListener('resize', () => { seriesAt = 0; loadSeries(); });

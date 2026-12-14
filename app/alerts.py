@@ -15,8 +15,18 @@ HIGH_WINDOW = 300           # متوسط آخر 5 دقائق
 HIGH_COOLDOWN = 1800        # ما نكرر تنبيه السحب العالي قبل نص ساعة
 
 
+notifier = None                 # أيقونة الساعة (tray.py) لما تكون شغّالة: إشعار بدون تشغيل PowerShell
+
+
 def toast(title, text):
     """إشعار ويندوز مع صوت (يظهر حتى لو المتصفح مسكّر)."""
+    if notifier:
+        try:
+            if notifier(title, text):
+                return
+        except Exception as e:
+            print("notify error:", type(e).__name__)
+
     def esc(s):
         return s.replace("'", "''")
     script = (

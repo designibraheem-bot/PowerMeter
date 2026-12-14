@@ -18,7 +18,7 @@ PY_URL = f"https://www.python.org/ftp/python/{PY_VER}/python-{PY_VER}-embed-amd6
 PY_SHA256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
 CACHE = os.path.join(ROOT, "runtime", f"python-{PY_VER}-embed-amd64.zip")
 
-FILES = ["INSTALL.bat", "START-HERE.html", "STOP.bat", "run.bat", "run-hidden.vbs", "LICENSE"]
+FILES = ["INSTALL.bat", "UNINSTALL.bat", "START-HERE.html", "STOP.bat", "run.bat", "run-hidden.vbs", "LICENSE"]
 DIRS = ["app", "tools"]
 SKIP = {"__pycache__", "build_release.py"}
 

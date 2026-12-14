@@ -23,15 +23,15 @@ const charts = (() => {
     const path = k => segs.map(sg => sg.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p[k] || 0).toFixed(1)).join('')).join('');
     const area = segs.map(sg => sg.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.w || 0).toFixed(1)).join('') +
       `L${x(sg[sg.length - 1].t).toFixed(1)} ${y(0)}L${x(sg[0].t).toFixed(1)} ${y(0)}Z`).join('');
-    const grid = [0, .25, .5, .75, 1].map(f => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ymax * f)}" y2="${y(ymax * f)}" stroke="rgba(206,180,255,.08)"/>` +
-      `<text x="${m.l - 6}" y="${y(ymax * f) + 4}" fill="#8a93a6" font-size="11" text-anchor="end">${Math.round(ymax * f)} W</text>`).join('');
-    const xl = [0, .25, .5, .75, 1].map(f => `<text x="${m.l + f * (W - m.l - m.r)}" y="${H - 7}" fill="#8d95a6" font-size="11" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${fmtTime(t0 + f * span, o.long)}</text>`).join('');
+    const grid = [0, .25, .5, .75, 1].map(f => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ymax * f)}" y2="${y(ymax * f)}" style="stroke:var(--line)"/>` +
+      `<text x="${m.l - 6}" y="${y(ymax * f) + 4}" style="fill:var(--mut)" font-size="11" text-anchor="end">${Math.round(ymax * f)} W</text>`).join('');
+    const xl = [0, .25, .5, .75, 1].map(f => `<text x="${m.l + f * (W - m.l - m.r)}" y="${H - 7}" style="fill:var(--mut)" font-size="11" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${fmtTime(t0 + f * span, o.long)}</text>`).join('');
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${grid}${xl}` +
       `<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebb129" stop-opacity=".34"/><stop offset="1" stop-color="#6a46b8" stop-opacity="0"/></linearGradient>` +
       `<linearGradient id="ll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#ebb129"/></linearGradient></defs>` +
       `<path d="${area}" fill="url(#la)"/><path d="${path('w')}" fill="none" stroke="url(#ll)" stroke-width="2.2" stroke-linejoin="round"/>` +
       (o.parts ? `<path d="${path('cpu')}" fill="none" stroke="#38c6ff" stroke-width="1.4" stroke-opacity=".9"/><path d="${path('gpu')}" fill="none" stroke="#4fe38f" stroke-width="1.4" stroke-opacity=".9"/>` : '') +
-      `<line class="hv" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3" style="display:none"/></svg><div class="tip"></div>`;
+      `<line class="hv" y1="${m.t}" y2="${H - m.b}" stroke-dasharray="3 3" style="display:none;stroke:rgba(var(--ink),.35)"/></svg><div class="tip"></div>`;
     el._geo = {m, W, t0, span, gap};
     if (!el._bound) {
       el._bound = true;

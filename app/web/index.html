@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عداد كهرباء الجهاز</title>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -12,6 +13,7 @@
   <div class="brand"><div class="logo">⚡</div><div><h1>عداد كهرباء الجهاز</h1><div class="tag">قياس حي كل ثانيتين · بيحسب بس والجهاز على الشاحن</div></div></div>
   <div class="head-side">
     <a class="ig" href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>تابعني على انستقرام</span></a>
+    <button id="theme-btn" class="theme-btn" title="فاتح / داكن">🌙</button>
     <div class="clock"><div id="clk">--:--:--.---</div><div id="date"></div></div>
   </div>
 </header>
@@ -114,6 +116,11 @@
     <div class="card"><h2>📡 التفاصيل الآن</h2><div class="kv" id="kv-live"></div></div>
     <div class="card"><h2>⏱️ من وقت تشغيل العداد</h2><div class="kv" id="kv-sess"></div></div>
   </section>
+
+  <section class="card">
+    <h2>💡 نصائح للتوفير <span class="mut">— من بياناتك أنت</span></h2>
+    <div class="tips" id="tips"></div>
+  </section>
 </main>
 
 <!-- ═════════ البرامج ═════════ -->
@@ -131,6 +138,16 @@
     <h2>👀 على أي برنامج كنت شغّال</h2>
     <div class="tw"><table><thead><tr><th>البرنامج</th><th>الوقت</th><th>استهلاك الجهاز كله وقتها (mWh)</th><th>متوسط الواط</th><th>التكلفة</th></tr></thead><tbody id="fg-rows"></tbody></table></div>
     <div class="note">هذا استهلاك <b>الجهاز كله</b> طول ما كان البرنامج قدامك، مش بس البرنامج.</div>
+  </section>
+  <section class="card">
+    <h2>🏷️ ترتيب أسماء البرامج</h2>
+    <form id="apps-form" class="two" style="margin:0">
+      <label class="sub" style="margin:0">أسماء أوضح — سطر لكل برنامج: <bdi dir="ltr">الاسم = الاسم الجديد</bdi>. برامج بنفس الاسم الجديد بتنجمع بسطر واحد.
+        <textarea name="app_aliases" placeholder="msedgewebview2 = Edge&#10;Code = VS Code&#10;javaw = Minecraft"></textarea></label>
+      <label class="sub" style="margin:0">برامج مخفية — سطر لكل برنامج. استهلاكها بيظهر بسطر «مخفية» بس.
+        <textarea name="app_hidden" placeholder="svchost&#10;MsMpEng"></textarea></label>
+      <div class="row form-actions"><button class="pri" type="submit">💾 احفظ</button><span class="sub">الاسم الأصلي زي ما بيظهر بالجدول قبل التغيير. التغيير بيطبّق على كل البيانات القديمة كمان.</span></div>
+    </form>
   </section>
 </main>
 
@@ -202,6 +219,17 @@
     </div>
   </section>
   <section class="card">
+    <h2>🔌 قابس ذكي على الشبكة (قياس حقيقي من الحيط)</h2>
+    <div class="note" style="margin-top:0">إذا عندك قابس ذكي <b>Shelly</b> أو قابس عليه <b>Tasmota</b>: وصّل شاحن الجهاز فيه (أو الجهاز المكتبي كله)، واكتب عنوانه على شبكة البيت.
+      العداد بيقرأ الواط منه كل ثانيتين بدل التقدير، وإذا القابس انطفى بيرجع للتقدير لحاله. القراءة محلية على شبكتك، ما بتطلع على الإنترنت.</div>
+    <form id="plug-form" class="row" style="margin-top:10px">
+      <select name="plug_type"><option value="">بدون قابس</option><option value="shelly">Shelly</option><option value="tasmota">Tasmota</option></select>
+      <input name="plug_host" dir="ltr" placeholder="192.168.1.50" style="flex:1;min-width:160px">
+      <button type="button" id="plug-test">جرّب</button><button class="pri" type="submit">💾 احفظ</button>
+    </form>
+    <div class="kv" id="kv-plug" style="margin-top:12px"></div>
+  </section>
+  <section class="card">
     <h2>📤 تقارير وتصدير</h2>
     <div class="row"><a href="#" id="lnk-report" target="_blank"><button>📄 تقرير الشهر (للطباعة أو PDF)</button></a>
       <a href="/export/hours.csv"><button>سجل الساعات (Excel)</button></a><a href="/export/apps.csv"><button>البرامج (Excel)</button></a><a href="/export/sessions.csv"><button>الجلسات (Excel)</button></a></div>
@@ -236,10 +264,17 @@
       إيقاف: كليك يمين على الرقم ← «إيقاف العداد».<br>
       <b>بيرجع لحاله:</b> إذا العداد وقف لأي سبب غير إنك وقّفته، الأيقونة بترجّع تشغّله خلال ثواني. وإذا الشاحن انشال ورجع، بيرجع يعدّ لحاله.<br>
       مع تشغيل الجهاز: التثبيت بيفعّلها تلقائياً. للتفعيل يدوياً شغّل <bdi dir="ltr">tools\startup-on.bat</bdi>، وللإلغاء <bdi dir="ltr">startup-off.bat</bdi>.</p></details>
+    <details><summary>شو النافذة الصغيرة فوق كل شي؟</summary>
+      <p>كليك يمين على الرقم جنب الساعة ← «نافذة صغيرة فوق كل شي». بتعرض الواط الآن وتكلفة اليوم والشهر، وبتضل فوق باقي النوافذ.
+      اسحبها لأي مكان بالفأرة (بتتذكّر مكانها)، دبل كليك عليها بيفتح هالصفحة، وكليك يمين عليها بيفتح نفس القائمة.</p></details>
+    <details><summary>كيف أشيل البرنامج؟</summary>
+      <p>من إعدادات ويندوز ← التطبيقات ← <b>Power Meter</b> ← إلغاء التثبيت، أو شغّل <bdi dir="ltr">UNINSTALL.bat</bdi> من مجلد البرنامج.
+      بيوقف العداد، بيشيل الاختصارات والتشغيل مع ويندوز، وبيسألك إذا بدك تمسح بياناتك كمان.</p></details>
     <details><summary>مين عمل البرنامج؟</summary>
       <p>إبراهيم، مصمم. تابعني على انستقرام <a href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><bdi dir="ltr">@ibraheem__designer</bdi></a> عشان توصلك الأدوات الجديدة والتحديثات، وإذا عندك اقتراح أو مشكلة ابعتلي هناك.</p></details>
     <details><summary>وين بياناتي؟ وهل بيبعت شي على الإنترنت؟</summary>
-      <p>كلها بمجلد <bdi dir="ltr">data</bdi> جوّا مجلد البرنامج، على جهازك بس. العداد ما بيبعت شي لأي مكان (إلا إذا فعّلت ملخّص تيليجرام بنفسك من config.json)، والصفحة ما بتنفتح إلا من نفس الجهاز. بيسجّل أسماء البرامج بس (مثل chrome)، ما بيقرأ شو فاتح فيها.</p></details>
+      <p>كلها بمجلد <bdi dir="ltr">data</bdi> جوّا مجلد البرنامج، على جهازك بس. العداد ما بيبعت شي لأي مكان (إلا إذا فعّلت ملخّص تيليجرام بنفسك من config.json)، والصفحة ما بتنفتح إلا من نفس الجهاز. بيسجّل أسماء البرامج بس (مثل chrome)، ما بيقرأ شو فاتح فيها.
+      إذا ضبطت قابس ذكي، العداد بيسأل القابس عن الواط على شبكة بيتك بس.</p></details>
   </section>
 </main>
 
@@ -248,6 +283,7 @@
   <a class="ig" href="https://www.instagram.com/ibraheem__designer/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span>تابع <bdi dir="ltr">@ibraheem__designer</bdi></span></a>
 </div>
 <div class="foot">العداد بيحسب بس والجهاز موصول بالشاحن. الأرقام قياس من داخل الجهاز (المعالج والكرت بدقة، والباقي تقدير)، مش من عدّاد البيت.</div>
+<div class="enh">enhanced by <a href="https://www.instagram.com/osssghoul/" target="_blank" rel="noopener"><bdi dir="ltr">@osssghoul</bdi></a> instagram</div>
 <div id="notice" class="notice"></div>
 
 <script src="/static/charts.js"></script>

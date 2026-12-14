@@ -45,8 +45,53 @@ def _name(exe):
     return exe[:-4] if exe.lower().endswith(".exe") else exe
 
 
+class _SYSTEM_PROCESS_INFORMATION(ctypes.Structure):
+    _fields_ = [("NextEntryOffset", wintypes.ULONG), ("NumberOfThreads", wintypes.ULONG), ("WorkingSetPrivateSize", ctypes.c_longlong),
+                ("HardFaultCount", wintypes.ULONG), ("NumberOfThreadsHighWatermark", wintypes.ULONG), ("CycleTime", ctypes.c_ulonglong),
+                ("CreateTime", ctypes.c_longlong), ("UserTime", ctypes.c_longlong), ("KernelTime", ctypes.c_longlong),
+                ("NameLength", wintypes.USHORT), ("NameMaxLength", wintypes.USHORT), ("NameBuffer", ctypes.c_void_p),
+                ("BasePriority", wintypes.LONG), ("UniqueProcessId", ctypes.c_void_p)]
+
+
+try:
+    _nt = ctypes.WinDLL("ntdll")
+    _nt.NtQuerySystemInformation.restype = ctypes.c_long
+    _nt.NtQuerySystemInformation.argtypes = [ctypes.c_int, ctypes.c_void_p, wintypes.ULONG, ctypes.POINTER(wintypes.ULONG)]
+except (OSError, AttributeError):
+    _nt = None
+_buf = ctypes.create_string_buffer(512 * 1024)
+STATUS_INFO_LENGTH_MISMATCH = ctypes.c_long(0xC0000004).value
+
+
 def snapshot():
-    """{pid: (اسم البرنامج، وقت المعالج المتراكم بوحدة 100ns)} لكل العمليات المسموح بقراءتها."""
+    """{pid: (اسم البرنامج، وقت المعالج المتراكم بوحدة 100ns)}.
+
+    طلب واحد للنظام بيرجّع كل العمليات وأوقاتها (بدل فتح كل عملية لحالها كل ثانيتين)، وبيشمل حتى العمليات
+    المحمية (مثل مضاد الفيروسات) اللي ما كنا نقدر نفتحها."""
+    global _buf
+    if _nt is None:
+        return snapshot_toolhelp()
+    need = wintypes.ULONG()
+    for _ in range(4):
+        rc = _nt.NtQuerySystemInformation(5, _buf, len(_buf), ctypes.byref(need))     # 5 = SystemProcessInformation
+        if rc != STATUS_INFO_LENGTH_MISMATCH:
+            break
+        _buf = ctypes.create_string_buffer(need.value + 64 * 1024)
+    if rc != 0:
+        return snapshot_toolhelp()
+    out, base, off = {}, ctypes.addressof(_buf), 0
+    while True:
+        p = _SYSTEM_PROCESS_INFORMATION.from_address(base + off)
+        pid = p.UniqueProcessId or 0
+        if pid and p.NameBuffer:                     # pid 0 = "خامل النظام": وقته وقت فراغ مش شغل
+            out[pid] = (_name(ctypes.wstring_at(p.NameBuffer, p.NameLength // 2)), p.KernelTime + p.UserTime)
+        if not p.NextEntryOffset:
+            return out
+        off += p.NextEntryOffset
+
+
+def snapshot_toolhelp():
+    """الطريقة القديمة (احتياط): يفتح كل عملية مسموح بقراءتها."""
     out = {}
     h = _k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
     if not h or h == INVALID_HANDLE:

@@ -197,9 +197,8 @@
 
 <br>
 
-1. شغّل `tools\startup-off.bat`
-2. شغّل `STOP.bat`
-3. احذف أيقونتي سطح المكتب، واحذف المجلد
+من إعدادات ويندوز ← التطبيقات ← **Power Meter** ← إلغاء التثبيت، أو شغّل `UNINSTALL.bat` من مجلد البرنامج.
+بيوقف العداد، بيشيله من التشغيل مع ويندوز ومن سطح المكتب، وبيسألك إذا بدك تمسح بياناتك. بعدها احذف المجلد.
 
 ما بيضل أي شي على الجهاز.
 
@@ -212,7 +211,8 @@
 <div dir="ltr">
 
 ```
-app/            meter (Python, no third-party packages) + sampler.ps1 (readings) + tray.ps1 (icon & supervisor)
+app/            meter (Python, no third-party packages): sampler.py (readings), tray.py (icon & mini window), plug.py (smart plug)
+                sampler.ps1 is kept only as a fallback if the in-process readings fail on a PC
 app/web/        dashboard (plain HTML/CSS/JS)
 tools/          install & Windows-startup scripts, get-python.ps1 (fetches Python if runtime/ is missing)
 tests/          test suite
@@ -235,6 +235,7 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 
 <br>
 
+- **1.2.0** أخف بكثير: كل القياس والأيقونة صاروا جوّا نفس عملية بايثون بدل PowerShell (ذاكرة ≈ 70MB بدل ≈ 250MB، ومعالج أقل بـ 10 مرات). قائمة البرامج صارت تشوف كل العمليات حتى خدمات ويندوز. جديد: نافذة صغيرة فوق كل شي، نصائح للتوفير من بياناتك، توقّع فاتورة الشهر على الأيقونة، قابس ذكي Shelly/Tasmota (قياس حقيقي من الحيط، وبيشتغل على الجهاز المكتبي)، أسماء أوضح للبرامج وإخفاءها، وضع فاتح، الصفحة بتوقف تحديث لما تكون مخفية، وإلغاء تثبيت من إعدادات ويندوز.
 - **1.1.1** إذا نزّلت من الزر الأخضر، التثبيت بينزّل بايثون لحاله (ومتأكد من بصمته). رسالة واضحة إذا شغّلت التثبيت من جوّا الـ zip. ويندوز ما بيرجع يسأل «تشغّل الملف؟» كل مرة.
 - **1.1.0** بايثون صار جوّا البرنامج: ما بتحتاج تثبّت أي اشي قبله. رسالة أوضح إذا مجلد `runtime` ناقص.
 - **1.0.0** أول نسخة: قياس حي، شريط الكيلو، الأيام والشهور، البرامج، الجلسات، الميزانيات، دقة القياس، صحة البطارية، والتشغيل التلقائي مع ويندوز.
@@ -249,10 +250,12 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 
 **Power Meter** measures how much electricity a Windows laptop draws from the wall, in W and kWh, and turns it into cost at your tariff. It runs locally with no cloud, account or telemetry.
 
-- Live reading every 2 s: CPU via Windows Energy Meter (RAPL), NVIDIA GPU via `nvidia-smi` (without waking a sleeping GPU), battery charge rate, and a learned screen/other estimate that accounts for brightness. A load-dependent charger-efficiency model gives the wall draw.
+- Live reading every 2 s, in-process (no PowerShell): CPU via Windows Energy Meter (RAPL), NVIDIA GPU via NVML (without waking a sleeping GPU), battery charge rate, and a learned screen/other estimate that accounts for brightness. A load-dependent charger-efficiency model gives the wall draw.
 - Counts **only while plugged in**. Energy used on battery is counted later as charging energy, so nothing is double-counted.
 - Per-app attribution, sessions, budgets, a monthly bill forecast, battery health, CSV export and a printable report.
-- Auto-starts with Windows and restarts itself if it stops. The tray icon shows live watts.
+- Auto-starts with Windows and restarts itself if it stops. The tray icon shows live watts and the month's bill forecast; an optional always-on-top mini window.
+- Optional Shelly / Tasmota smart plug for a true wall reading (also covers desktop PCs), saving tips from your own data, app renaming/hiding, light theme.
+- Uninstall from Windows Settings > Apps, or run `UNINSTALL.bat`.
 - **Requirements:** Windows 10/11 only. The official embeddable Python 3.12 from python.org ships inside the zip (`runtime/`); no install needed.
 - **Install:** [download PowerMeter.zip](https://github.com/designibraheem-bot/PowerMeter/releases/latest/download/PowerMeter.zip), extract it and run `INSTALL.bat`.
 - The UI is in Arabic. Tested on Intel + NVIDIA laptops; on AMD CPUs it falls back to a utilisation-based estimate.
@@ -265,5 +268,7 @@ python tools/build_release.py     # builds dist/PowerMeter.zip with embedded Pyt
 ## 📄 الرخصة
 
 MIT: استخدمه وعدّله وشاركه بحرية.
+
+<sub>enhanced by <a href="https://www.instagram.com/osssghoul/">@osssghoul</a> instagram</sub>
 
 </div>
